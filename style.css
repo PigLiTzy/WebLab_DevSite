@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+class Program
+{
+    static string a = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ .,";
+
+    static char[,] q = new char[6, 6];
+
+    static Dictionary<char, (int, int)> p =
+        new Dictionary<char, (int, int)>();
+
+    static void Main()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+
+        try
+        {
+            string f = AppContext.BaseDirectory;
+
+            string k = Path.Combine(f, "key.txt");
+            string t = Path.Combine(f, "input.txt");
+
+            string e = Path.Combine(f, "encrypted.txt");
+            string d = Path.Combine(f, "decrypted.txt");
+
+            if (!File.Exists(k) || !File.Exists(t))
+            {
+                Console.WriteLine("Файлы key.txt или input.txt не найдены!");
+                return;
+            }
+
+            string b = File.ReadAllText(k, Encoding.UTF8);
+            string c = File.ReadAllText(t, Encoding.UTF8);
+
+            // Формирование квадрата Полибия
+            Create(b);
+
+            Console.WriteLine("КВАДРАТ ПОЛИБИЯ:");
+            Show();
+
+            // Шифрование
+            string x = Encrypt(c);
+
+            File.WriteAllText(e, x, Encoding.UTF8);
+
+            Console.WriteLine("\nЗАШИФРОВАННЫЙ ТЕКСТ:");
+            Console.WriteLine(x);
+
+            // Дешифрование
+            string y = Decrypt(x);
+
+            File.WriteAllText(d, y, Encoding.UTF8);
+
+            Console.WriteLine("\nРАСШИФРОВАННЫЙ ТЕКСТ:");
+            Console.WriteLine(y);
+
+            // Проверка
+            bool z = c.ToUpperInvariant() == y;
+
+            Console.WriteLine("\nПРОВЕРКА:");
+            Console.WriteLine(z
+                ? "Тексты совпадают!"
+                : "Тексты не совпадают!");
+
+            Console.WriteLine("\nФайлы encrypted.txt и decrypted.txt созданы.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Ошибка: " + ex.Message);
+        }
+
+        Console.WriteLine("\nНажмите любую клавишу...");
+        Console.ReadKey();
+    }
+
+    // Создание квадрата Полибия
+    static void Create(string k)
+    {
+        List<char> s = new List<char>();
+
+        foreach (char c in k.ToUpperInvariant())
+        {
+            if (a.Contains(c) && !s.Contains(c))
+                s.Add(c);
+        }
+
+        foreach (char c in a)
+        {
+            if (!s.Contains(c))
+                s.Add(c);
+        }
+
+        if (s.Count != 36)
+            throw new Exception("Ошибка формирования квадрата!");
+
+        p.Clear();
+
+        for (int i = 0; i < 36; i++)
+        {
+            int r = i / 6;
+            int j = i % 6;
+
+            q[r, j] = s[i];
+
+            p[s[i]] = (r + 1, j + 1);
+        }
+    }
+
+    // Вывод квадрата
+    static void Show()
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            for (int j = 0; j < 6; j++)
+            {
+                Console.Write(q[i, j] == ' '
+                    ? "ПР"
+                    : q[i, j].ToString());
+
+                Console.Write("\t");
+            }
+
+            Console.WriteLine();
+        }
+    }
+
+    // Шифрование
+    static string Encrypt(string t)
+    {
+        StringBuilder r = new StringBuilder();
+
+        foreach (char c in t.ToUpperInvariant())
+        {
+            if (c == '\r' || c == '\n')
+            {
+                r.Append(c);
+                continue;
+            }
+
+            if (!p.ContainsKey(c))
+                throw new Exception("Недопустимый символ: " + c);
+
+            var v = p[c];
+
+            r.Append(v.Item1);
+            r.Append(v.Item2);
+        }
+
+        return r.ToString();
+    }
+
+    // Дешифрование
+    static string Decrypt(string t)
+    {
+        StringBuilder r = new StringBuilder();
+
+        int i = 0;
+
+        while (i < t.Length)
+        {
+            if (t[i] == '\r' || t[i] == '\n')
+            {
+                r.Append(t[i]);
+                i++;
+                continue;
+            }
+
+            if (i + 1 >= t.Length)
+                throw new Exception("Неполная пара координат!");
+
+            int x = t[i] - '0';
+            int y = t[i + 1] - '0';
+
+            if (x < 1 || x > 6 || y < 1 || y > 6)
+                throw new Exception("Некорректные координаты!");
+
+            r.Append(q[x - 1, y - 1]);
+
+            i += 2;
+        }
+
+        return r.ToString();
+    }
+}

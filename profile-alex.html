@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль — Алекс Джонсон</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Общая шапка сайта -->
+  <header class="header">
+    <div class="header__container">
+      <a href="index.html" class="logo">DevSite</a>
+
+      <input type="checkbox" id="burger-toggle" class="burger-toggle">
+      <label for="burger-toggle" class="burger-btn" aria-label="Открыть меню">
+        <span></span>
+      </label>
+
+      <nav class="nav-menu">
+        <ul class="nav-menu__list">
+          <li><a href="index.html" class="nav-menu__link">Главная</a></li>
+          <li><a href="index.html#team" class="nav-menu__link">Команда</a></li>
+          <li><a href="#" class="nav-menu__link">Проекты</a></li>
+          <li><a href="#" class="nav-menu__link">Контакты</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <a href="#" class="btn btn--text">Войти</a>
+        <a href="#" class="btn btn--primary">Регистрация</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент профиля -->
+  <main class="main-content">
+    
+    <!-- Кнопка возврата -->
+    <div class="profile-nav">
+      <a href="index.html" class="btn btn--outline btn--back">← Назад к команде</a>
+    </div>
+
+    <!-- Карточка с детальной информацией -->
+            <article class="profile-detail">
+        <!-- Шапка профиля с увеличенным аватаром -->
+        <div class="profile-detail__banner">
+            <div class="profile-detail__avatar"></div>
+        </div>
+
+        <div class="profile-detail__body">
+            <!-- Имя, роль и подробное био -->
+            <header class="profile-detail__header">
+            <h1 class="profile-detail__name">Алекс Джонсон</h1>
+            <p class="profile-detail__role">Product Designer</p>
+            </header>
+
+            <p class="profile-detail__bio">
+            Создает интуитивно понятные цифровые интерфейсы. Любит минимализм и типографику. 
+            Рад приветствовать вас на моей персональной странице! Здесь вы можете подробнее ознакомиться с моими проектами.
+            </p>
+
+            <!-- Блок навыков и технологий -->
+            <section class="profile-section">
+            <h2 class="profile-section__title">Навыки и инструменты</h2>
+            <ul class="skills-list">
+                <li class="skill-tag">Figma</li>
+                <li class="skill-tag">UI/UX Design</li>
+                <li class="skill-tag">Design Systems</li>
+                <li class="skill-tag">Prototyping</li>
+                <li class="skill-tag">Типографика</li>
+            </ul>
+            </section>
+
+            <!-- Блок примеров проектов -->
+            <section class="profile-section">
+            <h2 class="profile-section__title">Избранные проекты</h2>
+            <div class="projects-grid">
+                
+                <div class="project-item">
+                <h3 class="project-item__title">Дизайн-система DevUI</h3>
+                <p class="project-item__desc">
+                    Единая библиотека компонентов и гайдлайнов для ускорения разработки внутренних продуктов.
+                </p>
+                <span class="project-item__tag">UI Kit • 2025</span>
+                </div>
+
+                <div class="project-item">
+                <h3 class="project-item__title">Редизайн мобильного банкинга</h3>
+                <p class="project-item__desc">
+                    Упрощение сценариев переводов и аналитики расходов. Рост конверсии в целевое действие на 18%.
+                </p>
+                <span class="project-item__tag">Mobile App • 2024</span>
+                </div>
+
+            </div>
+            </section>
+        </div>
+        </article>
+
+
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль — Иван Петров</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__container">
+      <a href="index.html" class="logo">DevSite</a>
+
+      <input type="checkbox" id="burger-toggle" class="burger-toggle">
+      <label for="burger-toggle" class="burger-btn" aria-label="Открыть меню">
+        <span></span>
+      </label>
+
+      <nav class="nav-menu">
+        <ul class="nav-menu__list">
+          <li><a href="index.html" class="nav-menu__link">Главная</a></li>
+          <li><a href="index.html#team" class="nav-menu__link">Команда</a></li>
+          <li><a href="#" class="nav-menu__link">Проекты</a></li>
+          <li><a href="#" class="nav-menu__link">Контакты</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <a href="#" class="btn btn--text">Войти</a>
+        <a href="#" class="btn btn--primary">Регистрация</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="profile-nav">
+      <a href="index.html" class="btn btn--outline btn--back">← Назад к команде</a>
+    </div>
+
+    <article class="profile-detail">
+      <div class="profile-detail__banner">
+        <div class="profile-detail__avatar"></div>
+      </div>
+
+      <div class="profile-detail__body">
+        <header class="profile-detail__header">
+          <h1 class="profile-detail__name">Иван Петров</h1>
+          <p class="profile-detail__role">QA Engineer</p>
+        </header>
+
+        <p class="profile-detail__bio">
+          Находит любые баги еще до того, как они попадут в продакшн. Автоматизирует всё: от проверки верстки на разных экранах до нагрузочного тестирования API.
+        </p>
+
+        <section class="profile-section">
+          <h2 class="profile-section__title">Навыки и инструменты</h2>
+          <ul class="skills-list">
+            <li class="skill-tag">Playwright</li>
+            <li class="skill-tag">Cypress</li>
+            <li class="skill-tag">Python / Pytest</li>
+            <li class="skill-tag">API Testing</li>
+            <li class="skill-tag">CI/CD</li>
+            <li class="skill-tag">Postman</li>
+          </ul>
+        </section>
+
+        <section class="profile-section">
+          <h2 class="profile-section__title">Избранные проекты</h2>
+          <div class="projects-grid">
+            
+            <div class="project-item">
+              <h3 class="project-item__title">Фреймворк E2E-автотестов</h3>
+              <p class="project-item__desc">
+                Покрытие ключевых пользовательских сценариев автотестами на Playwright с запуском при каждом Pull Request.
+              </p>
+              <span class="project-item__tag">Playwright • CI/CD • 2025</span>
+            </div>
+
+            <div class="project-item">
+              <h3 class="project-item__title">Система мониторинга API</h3>
+              <p class="project-item__desc">
+                Автоматическая проверка контрактов и времени отклика микросервисов с мгновенными отчетами для команды.
+              </p>
+              <span class="project-item__tag">Python • REST API • 2024</span>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+</body>
+</html>
