@@ -1,9 +1,292 @@
-/* DevSite — небольшие улучшения интерфейса.
-   Меню работает и без JS (CSS-хак с чекбоксом),
-   а этот файл добавляет только доступность и удобство. */
+/* DevSite — общие улучшения интерфейса.
+   Меню работает и без JS (CSS-хак с чекбоксом), а этот файл добавляет доступность,
+   переключение темы, демо-аккаунт, кнопку «Наверх» и подсветку активного раздела. */
 (() => {
   "use strict";
 
+  const root = document.documentElement;
+
+  /* ---------- Демо-аккаунт: общее хранилище сессии ----------
+     Сессия лежит в localStorage («Запомнить меня» или регистрация) либо в
+     sessionStorage. Пароль не хранится никогда — только имя и email. */
+  const USER_KEY = "devsite-user";
+  const USERS_KEY = "devsite-users";
+  const authListeners = new Set();
+  let forcedGuest = false;
+
+  const guestBlock = document.querySelector('[data-auth="guest"]');
+  const userBlock = document.querySelector('[data-auth="user"]');
+  const userNameEl = userBlock ? userBlock.querySelector("[data-user-name]") : null;
+  const userAvatarEl = userBlock ? userBlock.querySelector("[data-user-avatar]") : null;
+  const logoutBtn = userBlock ? userBlock.querySelector("[data-logout]") : null;
+  const userChip = userBlock ? userBlock.querySelector(".header__user") : null;
+
+  const getStore = (kind) => {
+    try {
+      return kind === "local" ? window.localStorage : window.sessionStorage;
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const readRaw = (kind, key) => {
+    const store = getStore(kind);
+    if (!store) return null;
+
+    try {
+      return store.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const writeRaw = (kind, key, value) => {
+    const store = getStore(kind);
+    if (!store) return false;
+
+    try {
+      store.setItem(key, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const removeRaw = (kind, key) => {
+    const store = getStore(kind);
+    if (!store) return true;
+
+    try {
+      store.removeItem(key);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const normalizeName = (value) =>
+    String(value == null ? "" : value)
+      .trim()
+      .replace(/\s+/g, " ");
+
+  const normalizeUser = (value) => {
+    if (!value || typeof value !== "object") return null;
+
+    const name = typeof value.name === "string" ? normalizeName(value.name) : "";
+    if (!name) return null;
+
+    const email = typeof value.email === "string" ? value.email.trim().toLowerCase() : "";
+    return { name, email };
+  };
+
+  const getUser = () => {
+    if (forcedGuest) return null;
+
+    const raw = readRaw("local", USER_KEY) || readRaw("session", USER_KEY);
+    if (!raw) return null;
+
+    try {
+      return normalizeUser(JSON.parse(raw));
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const getUsers = () => {
+    const raw = readRaw("local", USERS_KEY);
+    if (!raw) return {};
+
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  };
+
+  const rememberName = (email, name) => {
+    const key = String(email || "").trim().toLowerCase();
+    const cleanName = normalizeName(name);
+    if (!key || !cleanName) return;
+
+    const users = getUsers();
+    users[key] = cleanName;
+    writeRaw("local", USERS_KEY, JSON.stringify(users));
+  };
+
+  // «Запомнить меня» → localStorage, иначе sessionStorage. Если выбранное
+  // хранилище недоступно (приватный режим), пробуем второе.
+  const saveUser = (user, preferLocal) => {
+    const clean = normalizeUser(user);
+    if (!clean) return false;
+
+    const raw = JSON.stringify(clean);
+    const order = preferLocal ? ["local", "session"] : ["session", "local"];
+
+    for (const kind of order) {
+      if (writeRaw(kind, USER_KEY, raw)) {
+        removeRaw(kind === "local" ? "session" : "local", USER_KEY);
+        forcedGuest = false;
+        emitAuthChange();
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  const updateName = (rawName) => {
+    const current = getUser();
+    const name = normalizeName(rawName);
+    if (!current || !name) return false;
+
+    const payload = JSON.stringify({ name, email: current.email });
+    const inLocal = readRaw("local", USER_KEY) !== null;
+    const inSession = readRaw("session", USER_KEY) !== null;
+    let saved = false;
+
+    if (inLocal) {
+      saved = writeRaw("local", USER_KEY, payload);
+      if (saved && inSession) removeRaw("session", USER_KEY);
+    } else if (inSession) {
+      saved = writeRaw("session", USER_KEY, payload);
+    }
+
+    if (!saved) return false;
+
+    if (current.email) rememberName(current.email, name);
+    emitAuthChange();
+    return true;
+  };
+
+  const clearUser = () => {
+    const okLocal = removeRaw("local", USER_KEY);
+    const okSession = removeRaw("session", USER_KEY);
+
+    // Если браузер не дал очистить хранилище — до перезагрузки считаем гостём
+    if (!okLocal || !okSession) forcedGuest = true;
+    emitAuthChange();
+  };
+
+  const getInitials = (name) =>
+    normalizeName(name)
+      .split(" ")
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "?";
+
+  // Для входа без регистрации: alex.petrov@example.com → «Alex Petrov»
+  const deriveName = (email) => {
+    const local = String(email || "").split("@")[0] || "";
+
+    return (
+      local
+        .split(/[._-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ") || "Участник"
+    );
+  };
+
+  /* ---------- Надёжность пароля (общая для регистрации и кабинета) ---------- */
+  const LETTER_RE = /[A-Za-zА-Яа-яЁё]/;
+  const DIGIT_RE = /\d/;
+  const SPECIAL_RE = /[^A-Za-zА-Яа-яЁё0-9]/;
+  const UPPER_RE = /[A-ZА-ЯЁ]/;
+  const LOWER_RE = /[a-zа-яё]/;
+  const passwordLabels = {
+    1: "Очень простой пароль",
+    2: "Пока ненадёжный пароль",
+    3: "Хороший пароль",
+    4: "Надёжный пароль"
+  };
+
+  const passwordScore = (value) => {
+    const text = String(value || "");
+    let score = 0;
+
+    if (text.length >= 8) score += 1;
+    if (LETTER_RE.test(text) && DIGIT_RE.test(text)) score += 1;
+    if (text.length >= 12 || SPECIAL_RE.test(text)) score += 1;
+    if (UPPER_RE.test(text) && LOWER_RE.test(text)) score += 1;
+    return score;
+  };
+
+  function renderAuth() {
+    if (!guestBlock || !userBlock) return;
+
+    const user = getUser();
+    guestBlock.hidden = Boolean(user);
+    userBlock.hidden = !user;
+
+    if (userNameEl) userNameEl.textContent = user ? user.name : "";
+    if (userAvatarEl) userAvatarEl.textContent = user ? getInitials(user.name) : "?";
+    if (userChip) userChip.title = user ? user.name : "";
+  }
+
+  const emitAuthChange = () => {
+    const user = getUser();
+    authListeners.forEach((listener) => {
+      try {
+        listener(user);
+      } catch (error) {
+        // ошибка в подписчике не должна ломать шапку и остальные обработчики
+      }
+    });
+    renderAuth();
+  };
+
+  window.DevSite = {
+    getUser,
+    getUsers,
+    rememberName,
+    saveUser,
+    updateName,
+    clearUser,
+    getInitials,
+    deriveName,
+    normalizeName,
+    passwordScore,
+    passwordLabels,
+    onChange(listener) {
+      if (typeof listener !== "function") return () => {};
+      authListeners.add(listener);
+      return () => authListeners.delete(listener);
+    }
+  };
+
+  renderAuth();
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", clearUser);
+  }
+
+  /* ---------- Показ/скрытие пароля (все формы сайта) ---------- */
+  document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+    const control = button.closest(".field__control");
+    const input = control ? control.querySelector("input") : null;
+    if (!input) return;
+
+    button.addEventListener("click", () => {
+      const show = input.type === "password";
+
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+      button.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+    });
+
+    // После сброса формы пароль снова скрыт
+    const form = button.closest("form");
+    if (form) {
+      form.addEventListener("reset", () => {
+        input.type = "password";
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", "Показать пароль");
+      });
+    }
+  });
+
+  /* ---------- Бургер-меню ---------- */
   const toggle = document.querySelector(".burger-toggle");
   const button = document.querySelector(".burger-btn");
   const panel = document.querySelector(".header__panel");
@@ -43,56 +326,84 @@
     });
   }
 
-  // Тема: переключение и сохранение выбора
+  /* ---------- Тема: системная → тёмная → светлая (по кругу) ---------- */
   const themeToggle = document.querySelector(".theme-toggle");
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  const root = document.documentElement;
+  const THEME_MODES = ["system", "dark", "light"];
 
-  const applyTheme = (theme) => {
-    const isDark = theme === "dark";
+  const isThemeMode = (value) => THEME_MODES.indexOf(value) !== -1;
 
-    root.dataset.theme = theme;
+  const resolveTheme = (mode) => {
+    if (mode === "system") return systemTheme.matches ? "dark" : "light";
+    return mode === "dark" ? "dark" : "light";
+  };
 
-    if (themeToggle) {
-      themeToggle.setAttribute("aria-pressed", String(isDark));
-    }
+  // Круг режимов: из системного — на противоположную явную тему (чтобы клик
+  // всегда менял картинку), затем вторая явная тема и возврат к системной.
+  // При системной светлой: system → dark → light → system.
+  // При системной тёмной:  system → light → dark → system.
+  const nextThemeMode = (mode) => {
+    if (mode === "system") return systemTheme.matches ? "light" : "dark";
+    const first = systemTheme.matches ? "light" : "dark";
+    return mode === first ? (systemTheme.matches ? "dark" : "light") : "system";
+  };
+
+  const themeNames = {
+    system: "системная",
+    dark: "тёмная",
+    light: "светлая"
+  };
+  const themeNamesAccusative = {
+    system: "системную",
+    dark: "тёмную",
+    light: "светлую"
+  };
+
+  const applyTheme = (mode) => {
+    const safeMode = isThemeMode(mode) ? mode : "system";
+    const resolved = resolveTheme(safeMode);
+    const isDark = resolved === "dark";
+
+    root.dataset.theme = resolved;
+    root.dataset.themeMode = safeMode;
 
     if (metaThemeColor) {
       metaThemeColor.setAttribute("content", isDark ? "#0b0e14" : "#4f46e5");
     }
+
+    if (themeToggle) {
+      const next = nextThemeMode(safeMode);
+      const currentLabel =
+        safeMode === "system" ? `системная (${isDark ? "тёмная" : "светлая"})` : themeNames[safeMode];
+      const label = `Тема: ${currentLabel}. Переключить на ${themeNamesAccusative[next]}`;
+
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.title = label;
+    }
   };
 
-  // theme.js уже выставил тему до отрисовки — синхронизируем aria-состояние
-  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+  // theme.js уже выставил тему и режим до отрисовки — синхронизируем подпись и meta
+  applyTheme(root.dataset.themeMode || "system");
 
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      const mode = isThemeMode(root.dataset.themeMode) ? root.dataset.themeMode : "system";
+      const next = nextThemeMode(mode);
 
       applyTheme(next);
 
       try {
         localStorage.setItem("theme", next);
       } catch (error) {
-        // без localStorage тема просто не запомнится между визитами
+        // без localStorage выбор темы просто не запомнится между визитами
       }
     });
   }
 
-  // Пока тема не выбрана вручную, следим за настройкой системы
-  const syncWithSystem = (event) => {
-    let saved = null;
-
-    try {
-      saved = localStorage.getItem("theme");
-    } catch (error) {
-      saved = null;
-    }
-
-    if (!saved) {
-      applyTheme(event.matches ? "dark" : "light");
-    }
+  // Пока выбран системный режим, следим за настройкой системы
+  const syncWithSystem = () => {
+    if ((root.dataset.themeMode || "system") === "system") applyTheme("system");
   };
 
   if (typeof systemTheme.addEventListener === "function") {
@@ -101,72 +412,58 @@
     systemTheme.addListener(syncWithSystem);
   }
 
-  // Демо-аккаунт: если пользователь вошёл (см. auth.js), показываем имя в шапке
-  const AUTH_KEY = "devsite-user";
-  const guestBlock = document.querySelector('[data-auth="guest"]');
-  const userBlock = document.querySelector('[data-auth="user"]');
+  /* ---------- Кнопка «Наверх» ---------- */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (guestBlock && userBlock) {
-    const userName = userBlock.querySelector("[data-user-name]");
-    const userAvatar = userBlock.querySelector("[data-user-avatar]");
-    const logoutBtn = userBlock.querySelector("[data-logout]");
-    const userChip = userBlock.querySelector(".header__user");
-    let guestForced = false;
+  if (document.body) {
+    const toTopBtn = document.createElement("button");
+    toTopBtn.type = "button";
+    toTopBtn.className = "to-top";
+    toTopBtn.hidden = true;
+    toTopBtn.setAttribute("aria-label", "Наверх");
+    toTopBtn.title = "Наверх";
+    toTopBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">' +
+      '<path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>';
+    document.body.appendChild(toTopBtn);
 
-    const readUser = () => {
-      try {
-        const raw = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
-        if (!raw) return null;
-
-        const user = JSON.parse(raw);
-        return user && typeof user.name === "string" && user.name.trim() ? user : null;
-      } catch (error) {
-        return null;
-      }
+    const syncToTop = () => {
+      toTopBtn.hidden = window.scrollY <= 480;
     };
 
-    const getInitials = (name) =>
-      name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?";
+    let topTicking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (topTicking) return;
+        topTicking = true;
+        window.requestAnimationFrame(() => {
+          topTicking = false;
+          syncToTop();
+        });
+      },
+      { passive: true }
+    );
+    syncToTop();
 
-    const renderAuth = () => {
-      const user = guestForced ? null : readUser();
-
-      guestBlock.hidden = Boolean(user);
-      userBlock.hidden = !user;
-
-      if (user && userName) userName.textContent = user.name;
-      if (user && userAvatar) userAvatar.textContent = getInitials(user.name);
-      if (user && userChip) userChip.title = user.name;
-    };
-
-    renderAuth();
-
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        try {
-          localStorage.removeItem(AUTH_KEY);
-        } catch (error) {
-          guestForced = true;
-        }
-
-        try {
-          sessionStorage.removeItem(AUTH_KEY);
-        } catch (error) {
-          guestForced = true;
-        }
-
-        renderAuth();
+    toTopBtn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion.matches ? "auto" : "smooth"
       });
-    }
+
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (error) {
+        // на file:// история может быть недоступна — не критично
+      }
+
+      const logo = document.querySelector(".logo");
+      if (logo) logo.focus({ preventScroll: true });
+    });
   }
 
-  // Плавная прокрутка к якорям с учётом высоты липкой шапки.
-  // Если браузер не поддерживает smooth behavior — просто переходим.
+  /* ---------- Плавная прокрутка к якорям с учётом высоты липкой шапки ---------- */
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (event) => {
       const id = link.getAttribute("href");
@@ -176,12 +473,109 @@
       if (!target) return;
 
       event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+        block: "start"
+      });
 
       // Обновляем адрес без прыжка страницы
-      history.pushState(null, "", id);
+      try {
+        history.pushState(null, "", id);
+      } catch (error) {
+        // игнорируем: прокрутка уже произошла
+      }
       target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
     });
   });
+
+  /* ---------- Подсветка активного раздела на главной (scroll-spy) ----------
+     Наблюдаем секции через IntersectionObserver: активен раздел, пересекающий
+     узкую полосу в верхней трети экрана. У верха страницы активна «Главная». */
+  const spyLinks = [...document.querySelectorAll('.nav-menu__link[href^="#"]')]
+    .map((link) => {
+      const id = (link.getAttribute("href") || "").slice(1);
+      return { link, id, el: id ? document.getElementById(id) : null };
+    })
+    .filter((item) => item.el);
+
+  if (spyLinks.length && "IntersectionObserver" in window) {
+    const homeLink = document.querySelector('.nav-menu__link[href="index.html"]');
+    const visible = new Set();
+    let lastActive = null;
+
+    const setActive = (id) => {
+      if (id === lastActive) return;
+      lastActive = id;
+
+      spyLinks.forEach(({ link, id: linkId }) => {
+        if (id === linkId) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+      if (homeLink) {
+        if (id) {
+          homeLink.removeAttribute("aria-current");
+        } else {
+          homeLink.setAttribute("aria-current", "page");
+        }
+      }
+    };
+
+    const atTop = () => window.scrollY <= 8;
+    const atBottom = () =>
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+    const applyActive = () => {
+      if (atTop()) {
+        setActive(null);
+        return;
+      }
+
+      if (atBottom() && window.scrollY > 0) {
+        setActive(spyLinks[spyLinks.length - 1].id);
+        return;
+      }
+
+      const hit = spyLinks.find(({ id }) => visible.has(id));
+      if (hit) setActive(hit.id);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visible.add(entry.target.id);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        });
+        applyActive();
+      },
+      { rootMargin: "-35% 0px -60% 0px", threshold: 0 }
+    );
+
+    spyLinks.forEach(({ el }) => observer.observe(el));
+
+    // Страховка для самого низа и самого верха страницы, где полоса может
+    // оказаться вне секций (например, поверх подвала)
+    let spyTicking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (spyTicking) return;
+        spyTicking = true;
+        window.requestAnimationFrame(() => {
+          spyTicking = false;
+          applyActive();
+        });
+      },
+      { passive: true }
+    );
+
+    applyActive();
+  }
 })();

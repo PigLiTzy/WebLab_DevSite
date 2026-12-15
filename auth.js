@@ -1,17 +1,13 @@
 /* DevSite — демо-формы входа и регистрации.
    Данные не отправляются на сервер: имя и email хранятся в localStorage
-   (или sessionStorage, если «Запомнить меня» не отмечено), пароль не сохраняется. */
+   (или sessionStorage, если «Запомнить меня» не отмечено), пароль не сохраняется.
+   Общее хранилище сессии и шапка живут в app.js (window.DevSite). */
 (() => {
   "use strict";
 
-  const USERS_KEY = "devsite-users";
-  const SESSION_KEY = "devsite-user";
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const LETTER_RE = /[A-Za-zА-Яа-яЁё]/;
   const DIGIT_RE = /\d/;
-  const SPECIAL_RE = /[^A-Za-zА-Яа-яЁё0-9]/;
-  const UPPER_RE = /[A-ZА-ЯЁ]/;
-  const LOWER_RE = /[a-zа-яё]/;
 
   const form = document.querySelector("[data-auth-form]");
   if (!form) return;
@@ -20,77 +16,13 @@
   // чтобы показывать свои сообщения об ошибках по-русски.
   form.noValidate = true;
 
+  const DS = window.DevSite;
+  if (!DS) return;
+
   const mode = form.dataset.authForm; // "login" | "register"
   const statusEl = form.querySelector("[data-form-status]");
   const submitBtn = form.querySelector('button[type="submit"]');
   const field = (name) => form.elements.namedItem(name);
-
-  /* ---------- Безопасная работа с хранилищем ---------- */
-  const getStore = (kind) => {
-    try {
-      return kind === "local" ? window.localStorage : window.sessionStorage;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const readRaw = (store, key) => {
-    if (!store) return null;
-    try {
-      return store.getItem(key);
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const writeRaw = (store, key, value) => {
-    if (!store) return false;
-    try {
-      store.setItem(key, value);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const removeRaw = (store, key) => {
-    if (!store) return;
-    try {
-      store.removeItem(key);
-    } catch (error) {
-      // игнорируем: без хранилища сессия просто не сохранится
-    }
-  };
-
-  const readUsers = () => {
-    const raw = readRaw(getStore("local"), USERS_KEY);
-    if (!raw) return {};
-
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch (error) {
-      return {};
-    }
-  };
-
-  // Сохраняем сессию: «Запомнить меня» → localStorage, иначе sessionStorage.
-  // Если выбранное хранилище недоступно, пробуем второе.
-  const writeSession = (user, preferLocal) => {
-    const raw = JSON.stringify(user);
-    const order = preferLocal ? ["local", "session"] : ["session", "local"];
-
-    for (const kind of order) {
-      const store = getStore(kind);
-
-      if (store && writeRaw(store, SESSION_KEY, raw)) {
-        removeRaw(getStore(kind === "local" ? "session" : "local"), SESSION_KEY);
-        return true;
-      }
-    }
-
-    return false;
-  };
 
   /* ---------- Валидация полей ---------- */
   const controls = [...form.querySelectorAll(".field__input, .checkbox__input")];
@@ -157,13 +89,6 @@
   const strengthEl = form.querySelector("[data-strength]");
   const strengthLabel = form.querySelector("[data-strength-label]");
   const defaultHint = strengthLabel ? strengthLabel.textContent : "";
-  const strengthText = {
-    0: defaultHint,
-    1: "Очень простой пароль",
-    2: "Пока ненадёжный пароль",
-    3: "Хороший пароль",
-    4: "Надёжный пароль"
-  };
 
   const updateStrength = () => {
     const password = field("password");
@@ -177,30 +102,10 @@
       return;
     }
 
-    let score = 0;
-    if (value.length >= 8) score += 1;
-    if (LETTER_RE.test(value) && DIGIT_RE.test(value)) score += 1;
-    if (value.length >= 12 || SPECIAL_RE.test(value)) score += 1;
-    if (UPPER_RE.test(value) && LOWER_RE.test(value)) score += 1;
-
+    const score = DS.passwordScore(value);
     strengthEl.dataset.score = String(score);
-    strengthLabel.textContent = strengthText[score] || defaultHint;
+    strengthLabel.textContent = DS.passwordLabels[score] || defaultHint;
   };
-
-  /* ---------- Показ/скрытие пароля ---------- */
-  form.querySelectorAll("[data-toggle-password]").forEach((button) => {
-    const control = button.closest(".field__control");
-    const input = control ? control.querySelector("input") : null;
-    if (!input) return;
-
-    button.addEventListener("click", () => {
-      const show = input.type === "password";
-
-      input.type = show ? "text" : "password";
-      button.setAttribute("aria-pressed", String(show));
-      button.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
-    });
-  });
 
   /* ---------- События полей ---------- */
   controls.forEach((input) => {
@@ -238,19 +143,6 @@
     statusEl.classList.toggle("is-success", kind === "success");
   };
 
-  // Для входа без регистрации: alex.petrov@example.com → «Alex Petrov»
-  const deriveName = (email) => {
-    const local = email.split("@")[0] || "";
-
-    return (
-      local
-        .split(/[._-]+/)
-        .filter(Boolean)
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(" ") || "Участник"
-    );
-  };
-
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -264,38 +156,36 @@
 
     const emailInput = field("email");
     const email = emailInput.value.trim().toLowerCase();
-    const users = readUsers();
+    const users = DS.getUsers();
     let name;
 
     if (mode === "register") {
-      name = field("name").value.trim().replace(/\s+/g, " ");
-      const localStore = getStore("local");
-      if (localStore) {
-        writeRaw(localStore, USERS_KEY, JSON.stringify({ ...users, [email]: name }));
-      }
+      name = DS.normalizeName(field("name").value);
+      DS.rememberName(email, name);
     } else {
-      name = typeof users[email] === "string" && users[email].trim() ? users[email].trim() : deriveName(email);
+      const saved = users[email];
+      name = typeof saved === "string" && saved.trim() ? DS.normalizeName(saved) : DS.deriveName(email);
     }
 
     const remember = field("remember");
     const preferLocal = mode === "register" || Boolean(remember && remember.checked);
 
-    if (!writeSession({ name, email }, preferLocal)) {
+    if (!DS.saveUser({ name, email }, preferLocal)) {
       setStatus("Не удалось сохранить вход: браузер запретил хранилище. Разрешите localStorage и попробуйте снова.", "error");
       return;
     }
 
     setStatus(
       mode === "register"
-        ? `Аккаунт создан. Добро пожаловать, ${name}! Открываем главную…`
-        : `Вы вошли как ${name}. Открываем главную…`,
+        ? `Аккаунт создан. Добро пожаловать, ${name}! Открываем личный кабинет…`
+        : `Вы вошли как ${name}. Открываем личный кабинет…`,
       "success"
     );
 
     if (submitBtn) submitBtn.disabled = true;
 
     window.setTimeout(() => {
-      window.location.href = "index.html";
+      window.location.href = "dashboard.html";
     }, 900);
   });
 })();

@@ -6,16 +6,123 @@
   <title>DevSite — команда разработки</title>
   <meta name="description" content="DevSite — команда дизайнеров, фронтенд- и QA-инженеров: профили участников, избранные проекты и контакты.">
   <meta name="theme-color" content="#4f46e5">
+  <link rel="canonical" href="https://piglitzy.github.io/WebLab_DevSite/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="DevSite">
   <meta property="og:title" content="DevSite — команда разработки">
   <meta property="og:description" content="Профили участников команды, избранные проекты и контакты.">
+  <meta property="og:url" content="https://piglitzy.github.io/WebLab_DevSite/">
+  <meta property="og:image" content="https://piglitzy.github.io/WebLab_DevSite/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DevSite — команда разработки: профили участников, проекты и отзывы">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DevSite — команда разработки">
+  <meta name="twitter:description" content="Профили участников команды, избранные проекты и контакты.">
+  <meta name="twitter:image" content="https://piglitzy.github.io/WebLab_DevSite/og-image.png">
+  <meta name="twitter:image:alt" content="DevSite — команда разработки: профили участников, проекты и отзывы">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- Тема применяется до отрисовки, чтобы не было вспышки -->
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://piglitzy.github.io/WebLab_DevSite/#organization",
+      "name": "DevSite",
+      "url": "https://piglitzy.github.io/WebLab_DevSite/",
+      "logo": "https://piglitzy.github.io/WebLab_DevSite/favicon.svg",
+      "description": "Учебная команда дизайнеров, фронтенд- и QA-инженеров: профили участников, избранные проекты и отзывы.",
+      "email": "hello@devsite.example",
+      "sameAs": [
+        "https://github.com/PigLiTzy/WebLab_DevSite"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://piglitzy.github.io/WebLab_DevSite/#website",
+      "name": "DevSite",
+      "url": "https://piglitzy.github.io/WebLab_DevSite/",
+      "inLanguage": "ru",
+      "publisher": {
+        "@id": "https://piglitzy.github.io/WebLab_DevSite/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://piglitzy.github.io/WebLab_DevSite/#faq",
+      "url": "https://piglitzy.github.io/WebLab_DevSite/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "С чего начать новичку?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Начните с основ HTML и CSS: семантика тегов, Flexbox и CSS Grid. Затем соберите небольшую страницу-визитку и покажите её команде — подскажем, что улучшить и куда двигаться дальше."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Нужен ли опыт работы, чтобы попасть в команду?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. Берём и с опытом, и без: важнее желание учиться и доводить задачи до конца. Для новичков есть наставник и задачи, подобранные по уровню."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Какие технологии нужно знать?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Для старта достаточно HTML, CSS и основ Git. JavaScript, React и тестирование подтягиваются по ходу проектов — специально готовиться заранее не нужно."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как проходит работа над проектом?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Короткий созвон раз в неделю, задачи в трекере и код-ревью в Pull Request. Каждый участник ведёт свою часть и получает обратную связь по коду и дизайну."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Сколько времени нужно уделять?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Около 5–8 часов в неделю. График гибкий: участие спокойно совмещается с учёбой или основной работой — главное, предупредить команду о загруженных неделях."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Помогаете ли с трудоустройством?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да: помогаем собрать портфолио и резюме, разбираем тестовые задания и готовим к техническим собеседованиям. Лучшим участникам даём рекомендации."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как с вами связаться?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Почта hello@devsite.example или GitHub проекта. Все контакты также есть в подвале сайта."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -26,7 +133,6 @@
     <div class="header__container">
       <a href="index.html" class="logo" aria-label="DevSite — на главную">DevSite</a>
 
-      <!-- Хак с чекбоксом для бургер-меню без JS -->
       <input type="checkbox" id="burger-toggle" class="burger-toggle" aria-label="Открыть меню" aria-controls="site-menu" aria-expanded="false">
       <label for="burger-toggle" class="burger-btn">
         <span aria-hidden="true"></span>
@@ -59,7 +165,11 @@
         </div>
       </div>
 
-      <button type="button" class="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" title="Переключить тему">
+      <button type="button" class="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
+        <svg class="theme-toggle__icon theme-toggle__icon--auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+          <path d="M8 20h8M12 16v4"></path>
+        </svg>
         <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
@@ -77,10 +187,29 @@
     <section id="team" aria-labelledby="team-title">
       <h1 class="page-title" id="team-title">Наша команда</h1>
 
-      <div class="card-grid">
+      <!-- Поиск и фильтр по ролям: работает в home.js -->
+      <div class="team-toolbar" role="search" aria-label="Поиск и фильтр команды">
+        <div class="team-search">
+          <label class="visually-hidden" for="team-search">Поиск по имени, роли или навыку</label>
+          <svg class="team-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.2-3.2"></path>
+          </svg>
+          <input class="field__input team-search__input" id="team-search" type="search" name="team-search" placeholder="Имя, роль или навык" autocomplete="off" aria-controls="team-grid" data-team-search>
+        </div>
+        <div class="filter-chips" role="group" aria-label="Фильтр по роли">
+          <button type="button" class="chip" data-team-role="all" aria-pressed="true">Все</button>
+          <button type="button" class="chip" data-team-role="designer" aria-pressed="false">Product Designer</button>
+          <button type="button" class="chip" data-team-role="frontend" aria-pressed="false">Frontend Engineer</button>
+          <button type="button" class="chip" data-team-role="qa" aria-pressed="false">QA Engineer</button>
+        </div>
+      </div>
+      <p class="team-results" role="status" aria-live="polite" data-team-count>Показано участников: 3 из 3</p>
+
+      <div class="card-grid" id="team-grid" data-team-grid>
 
         <!-- Задание 1 & 3.2: Карточка профиля (Box Model, rem, hover) -->
-        <article class="profile-card">
+        <article class="profile-card" data-role="designer" data-skills="Figma UI/UX Design Systems Prototyping Типографика дизайн интерфейсы минимализм">
           <div class="profile-card__avatar-wrapper" data-accent="indigo">
             <div class="profile-card__avatar-placeholder" aria-hidden="true">АД</div>
           </div>
@@ -98,7 +227,7 @@
           </div>
         </article>
 
-        <article class="profile-card">
+        <article class="profile-card" data-role="frontend" data-skills="React TypeScript CSS Grid Flexbox HTML5 адаптивная верстка Vite Webpack доступность a11y">
           <div class="profile-card__avatar-wrapper" data-accent="emerald">
             <div class="profile-card__avatar-placeholder" aria-hidden="true">МС</div>
           </div>
@@ -116,7 +245,7 @@
           </div>
         </article>
 
-        <article class="profile-card">
+        <article class="profile-card" data-role="qa" data-skills="Playwright Cypress Python Pytest API Testing CI/CD Postman автотесты тестирование баги">
           <div class="profile-card__avatar-wrapper" data-accent="amber">
             <div class="profile-card__avatar-placeholder" aria-hidden="true">ИП</div>
           </div>
@@ -134,6 +263,18 @@
           </div>
         </article>
 
+      </div>
+
+      <!-- Пустое состояние поиска: показывается в home.js, если никто не подошёл -->
+      <div class="empty-state" data-team-empty hidden>
+        <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" focusable="false" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.2-3.2"></path>
+          <path d="M8.5 8.5l5 5M13.5 8.5l-5 5"></path>
+        </svg>
+        <h2 class="empty-state__title">Ничего не найдено</h2>
+        <p class="empty-state__text">Попробуйте изменить запрос или выбрать другую роль — например, «Frontend Engineer».</p>
+        <button type="button" class="btn btn--outline" data-team-reset>Сбросить фильтры</button>
       </div>
     </section>
 
@@ -238,7 +379,7 @@
       <h2 class="section__title" id="reviews-title">Отзывы</h2>
       <p class="section__lead">Что говорят те, кто уже прошёл путь от первого коммита до проекта в портфолио.</p>
 
-      <div class="reviews-grid">
+      <div class="reviews-grid" data-reviews-grid>
         <figure class="review">
           <p class="review__rating">
             <span aria-hidden="true">★★★★★</span>
@@ -293,11 +434,116 @@
           </figcaption>
         </figure>
       </div>
+
+      <!-- Форма нового отзыва: сохраняется в localStorage и сразу появляется в сетке -->
+      <div class="review-form-card">
+        <h3 class="review-form__title" id="review-form-title">Оставить отзыв</h3>
+        <p class="review-form__lead">Поделитесь впечатлениями — отзыв сразу появится в списке и сохранится в этом браузере.</p>
+
+        <form class="form-stack" id="review-form" data-review-form method="post" action="index.html#reviews" aria-labelledby="review-form-title">
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="review-name">Имя</label>
+              <input class="field__input" id="review-name" name="name" type="text" autocomplete="name" placeholder="Как вас представить" minlength="2" maxlength="40" required aria-describedby="review-name-error">
+              <p class="field__error" id="review-name-error" aria-live="polite"></p>
+            </div>
+
+            <fieldset class="field rating-field">
+              <legend class="field__label">Оценка</legend>
+              <div class="rating" data-rating>
+                <input class="rating__input" type="radio" id="review-rating-5" name="rating" value="5" aria-describedby="review-rating-error">
+                <label class="rating__label" for="review-rating-5"><span aria-hidden="true">★</span><span class="visually-hidden">5 из 5 — отлично</span></label>
+                <input class="rating__input" type="radio" id="review-rating-4" name="rating" value="4" aria-describedby="review-rating-error">
+                <label class="rating__label" for="review-rating-4"><span aria-hidden="true">★</span><span class="visually-hidden">4 из 5 — хорошо</span></label>
+                <input class="rating__input" type="radio" id="review-rating-3" name="rating" value="3" aria-describedby="review-rating-error">
+                <label class="rating__label" for="review-rating-3"><span aria-hidden="true">★</span><span class="visually-hidden">3 из 5 — нормально</span></label>
+                <input class="rating__input" type="radio" id="review-rating-2" name="rating" value="2" aria-describedby="review-rating-error">
+                <label class="rating__label" for="review-rating-2"><span aria-hidden="true">★</span><span class="visually-hidden">2 из 5 — так себе</span></label>
+                <input class="rating__input" type="radio" id="review-rating-1" name="rating" value="1" aria-describedby="review-rating-error">
+                <label class="rating__label" for="review-rating-1"><span aria-hidden="true">★</span><span class="visually-hidden">1 из 5 — плохо</span></label>
+              </div>
+              <p class="field__error" id="review-rating-error" aria-live="polite"></p>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="review-text">Отзыв</label>
+              <span class="field__hint" data-review-counter>0 / 500</span>
+            </div>
+            <textarea class="field__input field__input--textarea" id="review-text" name="text" rows="4" minlength="20" maxlength="500" placeholder="Что больше всего помогло и что можно улучшить?" required aria-describedby="review-text-hint review-text-error"></textarea>
+            <p class="field__hint" id="review-text-hint">От 20 до 500 символов.</p>
+            <p class="field__error" id="review-text-error" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="btn btn--primary">Опубликовать отзыв</button>
+          <p class="auth-form__status" role="status" aria-live="polite" data-review-status></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Контакты и обратная связь: письмо открывается через mailto: -->
+    <section class="section" id="contacts" aria-labelledby="contacts-title">
+      <h2 class="section__title" id="contacts-title">Контакты</h2>
+      <p class="section__lead">Есть вопрос о команде или проекте? Напишите нам — форма откроет готовое письмо в вашем почтовом клиенте.</p>
+
+      <div class="contacts-layout">
+        <div class="contacts-info">
+          <h3 class="contacts-info__title">Команда DevSite</h3>
+          <p class="contacts-info__text">Отвечаем на вопросы о вступлении, проектах и сотрудничестве. Обычно — в течение рабочего дня.</p>
+          <ul class="contacts-list">
+            <li class="contacts-list__item">
+              <span class="contacts-list__label">Почта</span>
+              <a href="mailto:hello@devsite.example">hello@devsite.example</a>
+            </li>
+            <li class="contacts-list__item">
+              <span class="contacts-list__label">GitHub</span>
+              <a href="https://github.com/PigLiTzy/WebLab_DevSite">github.com/PigLiTzy/WebLab_DevSite</a>
+            </li>
+          </ul>
+          <p class="field__hint">Форма работает без сервера: письмо откроется в вашем почтовом клиенте, данные никуда не отправляются с сайта.</p>
+        </div>
+
+        <div class="contacts-form-card">
+          <h3 class="contacts-form__title" id="feedback-title">Обратная связь</h3>
+          <form class="form-stack" id="feedback-form" data-feedback-form method="post" action="mailto:hello@devsite.example" enctype="text/plain" aria-labelledby="feedback-title">
+            <div class="form-row">
+              <div class="field">
+                <label class="field__label" for="feedback-name">Имя</label>
+                <input class="field__input" id="feedback-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" minlength="2" maxlength="40" required aria-describedby="feedback-name-error">
+                <p class="field__error" id="feedback-name-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="feedback-email">Email</label>
+                <input class="field__input" id="feedback-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="feedback-email-error">
+                <p class="field__error" id="feedback-email-error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__label-row">
+                <label class="field__label" for="feedback-message">Сообщение</label>
+                <span class="field__hint" data-feedback-counter>0 / 1000</span>
+              </div>
+              <textarea class="field__input field__input--textarea" id="feedback-message" name="message" rows="5" minlength="10" maxlength="1000" placeholder="Расскажите, что хотите обсудить" required aria-describedby="feedback-message-hint feedback-message-error"></textarea>
+              <p class="field__hint" id="feedback-message-hint">От 10 до 1000 символов. Ответ придёт на указанный email.</p>
+              <p class="field__error" id="feedback-message-error" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn btn--primary">Отправить сообщение</button>
+            <p class="auth-form__status" role="status" aria-live="polite" data-feedback-status></p>
+            <p class="field__hint" data-feedback-fallback hidden>
+              Если почтовый клиент не открылся, <a href="mailto:hello@devsite.example" data-feedback-link>откройте письмо ещё раз</a>
+              или напишите на <a href="mailto:hello@devsite.example">hello@devsite.example</a>.
+            </p>
+          </form>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <footer class="footer" id="contacts">
+  <footer class="footer">
     <div class="footer__container">
       <div>
         <p class="footer__brand">DevSite</p>
@@ -314,5 +560,8 @@
   </footer>
 
   <script src="app.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="reviews.js" defer></script>
+  <script src="feedback.js" defer></script>
 </body>
 </html>

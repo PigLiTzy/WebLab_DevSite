@@ -13,7 +13,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Run html-validate
         run: npx --yes html-validate@9 "*.html"
+
+      - name: Check shared header and footer
+        run: node scripts/check-shared.mjs

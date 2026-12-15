@@ -7,12 +7,13 @@
    5.  Бургер-меню
    6.  Главная: карточки команды
    7.  Секция «Проекты»
-   8.  FAQ и отзывы
-   9.  Вход и регистрация
-   10. Страница профиля и 404
-   11. Подвал
-   12. Адаптив
-   13. Тема и доступность
+   8.  FAQ, отзывы и форма отзыва
+   9.  Контакты и обратная связь
+   10. Вход, регистрация и личный кабинет
+   11. Страница профиля и 404
+   12. Подвал
+   13. Адаптив
+   14. Тема и доступность
    ============================================================ */
 
 /* ---------- 1. Переменные ---------- */
@@ -35,7 +36,7 @@
   /* Статусы: ошибки форм, успех, предупреждение */
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.1);
-  --success: #059669;
+  --success: #047857;
   --warning: #d97706;
 
   --header-bg: rgba(255, 255, 255, 0.85);
@@ -222,6 +223,87 @@ body {
   font-size: 0.9rem;
 }
 
+/* Чипы-фильтры и кнопки-переключатели («Сохранить проект») */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: 0 8px 18px -10px var(--primary);
+}
+
+/* Кнопка «Наверх»: создаётся в app.js и появляется после прокрутки */
+.to-top {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.to-top:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.to-top svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+@media print {
+  .to-top {
+    display: none !important;
+  }
+}
+
 /* ---------- 4. Шапка и навигация ---------- */
 .header {
   position: sticky;
@@ -285,7 +367,8 @@ body {
   color: var(--text);
 }
 
-.nav-menu__link[aria-current="page"] {
+.nav-menu__link[aria-current="page"],
+.nav-menu__link[aria-current="location"] {
   background: var(--primary-soft);
   color: var(--primary);
 }
@@ -364,31 +447,28 @@ body {
 }
 
 .theme-toggle__icon {
+  display: none;
   width: 1.15rem;
   height: 1.15rem;
 }
 
-.theme-toggle__icon--sun {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-toggle__icon--sun {
+/* Иконка показывает текущий режим: системный — монитор, светлый — луна
+   (клик включит тёмную), тёмный — солнце (клик включит светлую). */
+.theme-toggle__icon--auto {
   display: block;
 }
 
-:root[data-theme="dark"] .theme-toggle__icon--moon {
+:root[data-theme-mode="light"] .theme-toggle__icon--auto,
+:root[data-theme-mode="dark"] .theme-toggle__icon--auto {
   display: none;
 }
 
-/* Без JS тему выбирает система — иконка должна соответствовать */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle__icon--sun {
-    display: block;
-  }
+:root[data-theme-mode="light"] .theme-toggle__icon--moon {
+  display: block;
+}
 
-  :root:not([data-theme="light"]) .theme-toggle__icon--moon {
-    display: none;
-  }
+:root[data-theme-mode="dark"] .theme-toggle__icon--sun {
+  display: block;
 }
 
 /* ---------- 5. Бургер-меню ---------- */
@@ -479,6 +559,83 @@ body {
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   line-height: 1.15;
   letter-spacing: -0.03em;
+}
+
+/* Поиск и фильтр команды */
+.team-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.team-search {
+  position: relative;
+  flex: 1 1 15rem;
+  min-width: 0;
+  max-width: 23rem;
+}
+
+.team-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.team-search .team-search__input {
+  min-height: 2.65rem;
+  padding-left: 2.6rem;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.team-results {
+  margin-bottom: 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: clamp(1.75rem, 4vw, 2.75rem) 1.25rem;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.empty-state__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text-muted);
+}
+
+.empty-state__title {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.empty-state__text {
+  max-width: 42ch;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.empty-state .btn {
+  margin-top: 0.4rem;
 }
 
 .card-grid {
@@ -624,7 +781,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-/* ---------- 8. FAQ и отзывы ---------- */
+/* ---------- 8. FAQ, отзывы и форма отзыва ---------- */
 .section__lead {
   max-width: 60ch;
   margin-bottom: 1.25rem;
@@ -763,6 +920,109 @@ body {
   font-size: 0.85rem;
 }
 
+.review--new {
+  animation: review-in 320ms ease;
+}
+
+@keyframes review-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Форма «Оставить отзыв» */
+.review-form-card {
+  max-width: 46rem;
+  margin-top: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.review-form__title {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.review-form__lead {
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.925rem;
+}
+
+.rating-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating-field .field__label {
+  padding: 0;
+}
+
+.rating {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  align-self: flex-start;
+}
+
+.rating__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  opacity: 0;
+  clip-path: inset(50%);
+}
+
+.rating__label {
+  padding: 0 0.05rem;
+  color: var(--text-muted);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color var(--transition),
+    transform var(--transition);
+}
+
+/* Звёзды в DOM идут от 5 к 1 в row-reverse: «~» подсвечивает выбранную и меньшие */
+.rating__input:checked ~ .rating__label {
+  color: #f59e0b;
+}
+
+.rating:hover .rating__label {
+  color: var(--text-muted);
+}
+
+.rating:hover .rating__label:hover,
+.rating:hover .rating__label:hover ~ .rating__label {
+  color: #f59e0b;
+}
+
+.rating__label:hover {
+  transform: scale(1.08);
+}
+
+.rating__input:focus-visible + .rating__label {
+  border-radius: 0.3rem;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Текст, доступный только скринридерам */
 .visually-hidden {
   position: absolute;
@@ -776,7 +1036,81 @@ body {
   white-space: nowrap;
 }
 
-/* ---------- 9. Вход и регистрация ---------- */
+/* ---------- 9. Контакты и обратная связь ---------- */
+.contacts-layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: stretch;
+}
+
+.contacts-info,
+.contacts-form-card {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.contacts-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.contacts-info__title,
+.contacts-form__title {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.contacts-info__text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.contacts-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.contacts-list__label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.contacts-list a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contacts-list a:hover {
+  text-decoration: underline;
+}
+
+.contacts-info .field__hint {
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.contacts-form-card .form-stack {
+  margin-top: 0.85rem;
+}
+
+/* ---------- 10. Вход, регистрация и личный кабинет ---------- */
 .main-content--auth {
   display: flex;
   align-items: center;
@@ -900,15 +1234,14 @@ body {
   line-height: 1.4;
 }
 
+/* Место под сообщение об ошибке зарезервировано всегда: когда текст
+   появляется при blur, кнопка отправки не сдвигается под курсором. */
 .field__error {
+  min-height: 1.4em;
   color: var(--danger);
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.4;
-}
-
-.field__error:empty {
-  display: none;
 }
 
 /* Кнопка «глаз» внутри поля пароля */
@@ -1070,7 +1403,290 @@ body {
   text-align: center;
 }
 
-/* ---------- 10. Страница профиля и 404 ---------- */
+/* Общие элементы форм: отзыв, обратная связь, личный кабинет */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.form-row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: start;
+}
+
+.field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.field__input--textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.field__hint a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.form-stack > .btn {
+  align-self: flex-start;
+}
+
+.form-stack .auth-form__status {
+  width: 100%;
+  text-align: left;
+}
+
+/* Личный кабинет */
+.dashboard-guest {
+  display: flex;
+  justify-content: center;
+}
+
+.dashboard-guest__card {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.dashboard-guest__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dashboard-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background-color: var(--surface);
+  background-image: linear-gradient(135deg, var(--primary-soft), transparent 55%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-hero__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.dashboard-hero__info {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.dashboard-hero__eyebrow {
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dashboard-hero__title {
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-hero__email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-hero__badge,
+.dashboard-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dashboard-hero__logout {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.dashboard-card__lead {
+  color: var(--text-muted);
+  font-size: 0.925rem;
+}
+
+.dash-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.dash-form .field {
+  width: 100%;
+}
+
+.dash-form .auth-form__status {
+  width: 100%;
+  text-align: left;
+}
+
+.profile-email {
+  display: flex;
+  align-items: center;
+  min-height: 2.85rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-saved__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dashboard-saved__count {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dashboard-saved__empty {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.925rem;
+}
+
+.saved-projects {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-top: 1rem;
+}
+
+.saved-project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.15rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.saved-project.is-saved {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.saved-project__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.saved-project__title {
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.saved-project__desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.saved-project__toggle {
+  align-self: flex-start;
+}
+
+.saved-project__toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.saved-project__toggle[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* ---------- 11. Страница профиля и 404 ---------- */
 .profile-nav {
   margin-bottom: 1.25rem;
 }
@@ -1188,7 +1804,7 @@ body {
   margin-bottom: 0;
 }
 
-/* ---------- 11. Подвал ---------- */
+/* ---------- 12. Подвал ---------- */
 .footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -1242,7 +1858,7 @@ body {
   font-size: 0.85rem;
 }
 
-/* ---------- 12. Адаптив ---------- */
+/* ---------- 13. Адаптив ---------- */
 @media (min-width: 861px) and (max-width: 1100px) {
   .header__container {
     gap: 0.6rem;
@@ -1358,7 +1974,22 @@ body {
   }
 }
 
-/* ---------- 13. Тема и доступность ---------- */
+@media (max-width: 560px) {
+  .dashboard-hero__logout,
+  .dash-form .btn,
+  .form-stack > .btn {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .dashboard-hero__avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* ---------- 14. Тема и доступность ---------- */
 /* Тёмные токены включаются кнопкой (data-theme="dark" на <html>) или
    системной настройкой, если пользователь ещё не выбирал тему.
    Блок продублирован осознанно: CSS не умеет объединять

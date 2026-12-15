@@ -4,6 +4,11 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Node (локальный запуск html-validate)
+# Node (зависимости и артефакты проверок)
 node_modules/
 npm-debug.log*
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+.lighthouseci/

@@ -1,7 +1,9 @@
 /* Тема применяется до первой отрисовки, чтобы не было вспышки светлой темы.
-   Выбор хранится в localStorage; при первом визите берётся системный. */
+   Режимы: «system» (по умолчанию, как в системе), «light» и «dark».
+   Выбор хранится в localStorage; data-theme — уже вычисленная тема. */
 (() => {
   const root = document.documentElement;
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
   let saved = null;
 
   try {
@@ -10,9 +12,9 @@
     // localStorage может быть запрещён (приватный режим) — остаёмся на системной теме
   }
 
-  const dark = saved
-    ? saved === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const mode = saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+  const dark = mode === "system" ? media.matches : mode === "dark";
 
+  root.dataset.themeMode = mode;
   root.dataset.theme = dark ? "dark" : "light";
 })();
