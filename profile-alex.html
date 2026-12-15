@@ -44,8 +44,17 @@
         </nav>
 
         <div class="header__actions">
-          <a href="#" class="btn btn--text">Войти</a>
-          <a href="#" class="btn btn--primary">Регистрация</a>
+          <div class="header__auth" data-auth="guest">
+            <a href="login.html" class="btn btn--text">Войти</a>
+            <a href="register.html" class="btn btn--primary">Регистрация</a>
+          </div>
+          <div class="header__auth" data-auth="user" hidden>
+            <span class="header__user">
+              <span class="header__user-avatar" aria-hidden="true" data-user-avatar>?</span>
+              <span class="header__user-name" data-user-name></span>
+            </span>
+            <button type="button" class="btn btn--outline" data-logout>Выйти</button>
+          </div>
         </div>
       </div>
 

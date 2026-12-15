@@ -101,6 +101,70 @@
     systemTheme.addListener(syncWithSystem);
   }
 
+  // Демо-аккаунт: если пользователь вошёл (см. auth.js), показываем имя в шапке
+  const AUTH_KEY = "devsite-user";
+  const guestBlock = document.querySelector('[data-auth="guest"]');
+  const userBlock = document.querySelector('[data-auth="user"]');
+
+  if (guestBlock && userBlock) {
+    const userName = userBlock.querySelector("[data-user-name]");
+    const userAvatar = userBlock.querySelector("[data-user-avatar]");
+    const logoutBtn = userBlock.querySelector("[data-logout]");
+    const userChip = userBlock.querySelector(".header__user");
+    let guestForced = false;
+
+    const readUser = () => {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
+        if (!raw) return null;
+
+        const user = JSON.parse(raw);
+        return user && typeof user.name === "string" && user.name.trim() ? user : null;
+      } catch (error) {
+        return null;
+      }
+    };
+
+    const getInitials = (name) =>
+      name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join("") || "?";
+
+    const renderAuth = () => {
+      const user = guestForced ? null : readUser();
+
+      guestBlock.hidden = Boolean(user);
+      userBlock.hidden = !user;
+
+      if (user && userName) userName.textContent = user.name;
+      if (user && userAvatar) userAvatar.textContent = getInitials(user.name);
+      if (user && userChip) userChip.title = user.name;
+    };
+
+    renderAuth();
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+        } catch (error) {
+          guestForced = true;
+        }
+
+        try {
+          sessionStorage.removeItem(AUTH_KEY);
+        } catch (error) {
+          guestForced = true;
+        }
+
+        renderAuth();
+      });
+    }
+  }
+
   // Плавная прокрутка к якорям с учётом высоты липкой шапки.
   // Если браузер не поддерживает smooth behavior — просто переходим.
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
