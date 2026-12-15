@@ -43,6 +43,64 @@
     });
   }
 
+  // Тема: переключение и сохранение выбора
+  const themeToggle = document.querySelector(".theme-toggle");
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const root = document.documentElement;
+
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
+
+    root.dataset.theme = theme;
+
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute("content", isDark ? "#0b0e14" : "#4f46e5");
+    }
+  };
+
+  // theme.js уже выставил тему до отрисовки — синхронизируем aria-состояние
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+
+      applyTheme(next);
+
+      try {
+        localStorage.setItem("theme", next);
+      } catch (error) {
+        // без localStorage тема просто не запомнится между визитами
+      }
+    });
+  }
+
+  // Пока тема не выбрана вручную, следим за настройкой системы
+  const syncWithSystem = (event) => {
+    let saved = null;
+
+    try {
+      saved = localStorage.getItem("theme");
+    } catch (error) {
+      saved = null;
+    }
+
+    if (!saved) {
+      applyTheme(event.matches ? "dark" : "light");
+    }
+  };
+
+  if (typeof systemTheme.addEventListener === "function") {
+    systemTheme.addEventListener("change", syncWithSystem);
+  } else if (typeof systemTheme.addListener === "function") {
+    systemTheme.addListener(syncWithSystem);
+  }
+
   // Плавная прокрутка к якорям с учётом высоты липкой шапки.
   // Если браузер не поддерживает smooth behavior — просто переходим.
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
