@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Страница не найдена — DevSite</title>
+  <meta name="description" content="Запрошенная страница не существует. Вернитесь на главную страницу DevSite.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="header">
+    <div class="header__container">
+      <a href="index.html" class="logo" aria-label="DevSite — на главную">DevSite</a>
+
+      <input type="checkbox" id="burger-toggle" class="burger-toggle" aria-label="Открыть меню" aria-controls="site-menu" aria-expanded="false">
+      <label for="burger-toggle" class="burger-btn">
+        <span aria-hidden="true"></span>
+      </label>
+
+      <div class="header__panel" id="site-menu">
+        <nav class="nav-menu" aria-label="Основная навигация">
+          <ul class="nav-menu__list">
+            <li><a href="index.html" class="nav-menu__link">Главная</a></li>
+            <li><a href="index.html#team" class="nav-menu__link">Команда</a></li>
+            <li><a href="index.html#projects" class="nav-menu__link">Проекты</a></li>
+            <li><a href="#contacts" class="nav-menu__link">Контакты</a></li>
+          </ul>
+        </nav>
+
+        <div class="header__actions">
+          <a href="#" class="btn btn--text">Войти</a>
+          <a href="#" class="btn btn--primary">Регистрация</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" id="main">
+    <div class="notice">
+      <h1 class="page-title">404 — страница не найдена</h1>
+      <p class="profile-detail__bio">
+        Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную страницу — там команда и проекты.
+      </p>
+      <a href="index.html" class="btn btn--primary">На главную</a>
+    </div>
+  </main>
+
+  <footer class="footer" id="contacts">
+    <div class="footer__container">
+      <div>
+        <p class="footer__brand">DevSite</p>
+        <p class="footer__note">
+          Учебный проект: адаптивная вёрстка на Flexbox и CSS Grid, доступность и аккуратная структура страниц.
+        </p>
+      </div>
+      <address class="footer__contacts">
+        <a href="mailto:hello@devsite.example">hello@devsite.example</a>
+        <a href="https://github.com/PigLiTzy/WebLab_DevSite">GitHub проекта</a>
+      </address>
+    </div>
+    <p class="footer__copy">© 2026 DevSite</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -3,104 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevSite</title>
+  <title>DevSite — команда разработки</title>
+  <meta name="description" content="DevSite — команда дизайнеров, фронтенд- и QA-инженеров: профили участников, избранные проекты и контакты.">
+  <meta name="theme-color" content="#4f46e5">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="DevSite — команда разработки">
+  <meta property="og:description" content="Профили участников команды, избранные проекты и контакты.">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:,">
 </head>
 <body>
+
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <!-- Задание 2.1 & 3.3: Навигация (Flexbox) + Бургер-меню -->
   <header class="header">
     <div class="header__container">
-      <a href="#" class="logo">DevSite</a>
-      
+      <a href="index.html" class="logo" aria-label="DevSite — на главную">DevSite</a>
+
       <!-- Хак с чекбоксом для бургер-меню без JS -->
-      <input type="checkbox" id="burger-toggle" class="burger-toggle">
-      <label for="burger-toggle" class="burger-btn" aria-label="Открыть меню">
-        <span></span>
+      <input type="checkbox" id="burger-toggle" class="burger-toggle" aria-label="Открыть меню" aria-controls="site-menu" aria-expanded="false">
+      <label for="burger-toggle" class="burger-btn">
+        <span aria-hidden="true"></span>
       </label>
-      
-      <nav class="nav-menu">
-        <ul class="nav-menu__list">
-          <li><a href="#" class="nav-menu__link">Главная</a></li>
-          <li><a href="#" class="nav-menu__link">Команда</a></li>
-          <li><a href="#" class="nav-menu__link">Проекты</a></li>
-          <li><a href="#" class="nav-menu__link">Контакты</a></li>
-        </ul>
-      </nav>
-      
-      <div class="header__actions">
-        <button class="btn btn--text">Войти</button>
-        <button class="btn btn--primary">Регистрация</button>
+
+      <div class="header__panel" id="site-menu">
+        <nav class="nav-menu" aria-label="Основная навигация">
+          <ul class="nav-menu__list">
+            <li><a href="index.html" class="nav-menu__link" aria-current="page">Главная</a></li>
+            <li><a href="#team" class="nav-menu__link">Команда</a></li>
+            <li><a href="#projects" class="nav-menu__link">Проекты</a></li>
+            <li><a href="#contacts" class="nav-menu__link">Контакты</a></li>
+          </ul>
+        </nav>
+
+        <div class="header__actions">
+          <a href="#" class="btn btn--text">Войти</a>
+          <a href="#" class="btn btn--primary">Регистрация</a>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Задание 2.2: Галерея/Дашборд (Grid) -->
-  <main class="main-content">
-    <h1 class="page-title">Наша команда</h1>
-    
-    <div class="card-grid">
-      
-      <!-- Задание 1 & 3.2: Карточка профиля (Box Model, rem, hover) -->
-      <article class="profile-card">
-        <div class="profile-card__avatar-wrapper">
-          <div class="profile-card__avatar-placeholder"></div>
-        </div>
-        <div class="profile-card__content">
-          <header class="profile-card__header">
-            <h2 class="profile-card__name">Алекс Джонсон</h2>
-            <p class="profile-card__role">Product Designer</p>
-          </header>
-          <p class="profile-card__bio">
-            Создает интуитивно понятные цифровые интерфейсы. Любит минимализм и типографику.
-          </p>
-          <footer class="profile-card__footer">
-            <a href="profile-alex.html" class="btn btn--outline">Профиль</a>
-          </footer>
-        </div>
-      </article>
+  <main class="main-content" id="main">
 
-      <!-- Карточка 2 (для демонстрации Grid) -->
-      <article class="profile-card">
-        <div class="profile-card__avatar-wrapper" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-          <div class="profile-card__avatar-placeholder"></div>
-        </div>
-        <div class="profile-card__content">
-          <header class="profile-card__header">
-            <h2 class="profile-card__name">Мария Сидорова</h2>
-            <p class="profile-card__role">Frontend Engineer</p>
-          </header>
-          <p class="profile-card__bio">
-            Специализируется на React и современной адаптивной верстке. Фанат чистого кода.
-          </p>
-          <footer class="profile-card__footer">
-            <a href="profile-maria.html" class="btn btn--outline">Профиль</a>
-          </footer>
-        </div>
-      </article>
+    <section id="team" aria-labelledby="team-title">
+      <h1 class="page-title" id="team-title">Наша команда</h1>
 
-      <!-- Карточка 3 (для демонстрации Grid) -->
-      <article class="profile-card">
-        <div class="profile-card__avatar-wrapper" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
-          <div class="profile-card__avatar-placeholder"></div>
-        </div>
-        <div class="profile-card__content">
-          <header class="profile-card__header">
-            <h2 class="profile-card__name">Иван Петров</h2>
-            <p class="profile-card__role">QA Engineer</p>
-          </header>
-          <p class="profile-card__bio">
-            Находит любые баги еще до того, как они попадут в продакшн. Автоматизирует всё.
-          </p>
-          <footer class="profile-card__footer">
-            <a href="profile-ivan.html" class="btn btn--outline">Профиль</a>
-          </footer>
-        </div>
-      </article>
+      <div class="card-grid">
 
-    </div>
+        <!-- Задание 1 & 3.2: Карточка профиля (Box Model, rem, hover) -->
+        <article class="profile-card">
+          <div class="profile-card__avatar-wrapper" data-accent="indigo">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">АД</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Алекс Джонсон</h2>
+              <p class="profile-card__role">Product Designer</p>
+            </header>
+            <p class="profile-card__bio">
+              Создает интуитивно понятные цифровые интерфейсы. Любит минимализм и типографику.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-alex.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <div class="profile-card__avatar-wrapper" data-accent="emerald">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">МС</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Мария Сидорова</h2>
+              <p class="profile-card__role">Frontend Engineer</p>
+            </header>
+            <p class="profile-card__bio">
+              Специализируется на React и современной адаптивной верстке. Фанат чистого кода.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-maria.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <div class="profile-card__avatar-wrapper" data-accent="amber">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">ИП</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Иван Петров</h2>
+              <p class="profile-card__role">QA Engineer</p>
+            </header>
+            <p class="profile-card__bio">
+              Находит любые баги еще до того, как они попадут в продакшн. Автоматизирует всё.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-ivan.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Проекты команды: якорь #projects из меню -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <h2 class="section__title" id="projects-title">Проекты</h2>
+
+      <div class="projects-grid">
+        <article class="project-item">
+          <h3 class="project-item__title">Дизайн-система DevUI</h3>
+          <p class="project-item__desc">
+            Единая библиотека компонентов и дизайн-токенов, которая ускоряет разработку внутренних продуктов.
+          </p>
+          <span class="project-item__tag">UI Kit • 2025</span>
+        </article>
+
+        <article class="project-item">
+          <h3 class="project-item__title">Дашборд аналитики SaaS</h3>
+          <p class="project-item__desc">
+            Клиентская часть на React и TypeScript: интерактивные графики, тёмная тема и быстрый первый рендер.
+          </p>
+          <span class="project-item__tag">React • TypeScript • 2025</span>
+        </article>
+
+        <article class="project-item">
+          <h3 class="project-item__title">E2E-автотесты портала</h3>
+          <p class="project-item__desc">
+            Покрытие ключевых сценариев на Playwright с запуском на каждый Pull Request и отчётом о падениях.
+          </p>
+          <span class="project-item__tag">Playwright • CI/CD • 2025</span>
+        </article>
+      </div>
+    </section>
+
   </main>
 
+  <footer class="footer" id="contacts">
+    <div class="footer__container">
+      <div>
+        <p class="footer__brand">DevSite</p>
+        <p class="footer__note">
+          Учебный проект: адаптивная вёрстка на Flexbox и CSS Grid, доступность и аккуратная структура страниц.
+        </p>
+      </div>
+      <address class="footer__contacts">
+        <a href="mailto:hello@devsite.example">hello@devsite.example</a>
+        <a href="https://github.com/PigLiTzy/WebLab_DevSite">GitHub проекта</a>
+      </address>
+    </div>
+    <p class="footer__copy">© 2026 DevSite</p>
+  </footer>
+
+  <script src="app.js" defer></script>
 </body>
 </html>

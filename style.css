@@ -1,188 +1,798 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+/* ============================================================
+   DevSite — общие стили
+   1.  Переменные
+   2.  Сброс и базовая типографика
+   3.  Кнопки
+   4.  Шапка и навигация
+   5.  Бургер-меню
+   6.  Главная: карточки команды
+   7.  Секция «Проекты»
+   8.  Страница профиля
+   9.  Подвал
+   10. Адаптив
+   11. Доступность
+   ============================================================ */
 
-class Program
-{
-    static string a = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ .,";
+/* ---------- 1. Переменные ---------- */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    static char[,] q = new char[6, 6];
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --text: #121724;
+  --text-muted: #5a6478;
+  --border: #e1e7f2;
+  --border-strong: #c9d3e6;
 
-    static Dictionary<char, (int, int)> p =
-        new Dictionary<char, (int, int)>();
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-contrast: #ffffff;
+  --primary-soft: rgba(79, 70, 229, 0.1);
 
-    static void Main()
-    {
-        Console.OutputEncoding = Encoding.UTF8;
-        Console.InputEncoding = Encoding.UTF8;
+  --header-bg: rgba(255, 255, 255, 0.85);
 
-        try
-        {
-            string f = AppContext.BaseDirectory;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 18px 40px -20px rgba(16, 24, 40, 0.35);
 
-            string k = Path.Combine(f, "key.txt");
-            string t = Path.Combine(f, "input.txt");
+  --radius-sm: 0.6rem;
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
 
-            string e = Path.Combine(f, "encrypted.txt");
-            string d = Path.Combine(f, "decrypted.txt");
+  --container: 72rem;
+  --header-h: 4.25rem;
+  --transition: 180ms ease;
 
-            if (!File.Exists(k) || !File.Exists(t))
-            {
-                Console.WriteLine("Файлы key.txt или input.txt не найдены!");
-                return;
-            }
+  /* Акцент карточки по умолчанию (индиго) */
+  --accent-from: #6366f1;
+  --accent-to: #4338ca;
 
-            string b = File.ReadAllText(k, Encoding.UTF8);
-            string c = File.ReadAllText(t, Encoding.UTF8);
+  color-scheme: light;
+}
 
-            // Формирование квадрата Полибия
-            Create(b);
+/* Варианты акцента для аватаров */
+[data-accent="indigo"] {
+  --accent-from: #6366f1;
+  --accent-to: #4338ca;
+}
 
-            Console.WriteLine("КВАДРАТ ПОЛИБИЯ:");
-            Show();
+[data-accent="emerald"] {
+  --accent-from: #34d399;
+  --accent-to: #059669;
+}
 
-            // Шифрование
-            string x = Encrypt(c);
+[data-accent="amber"] {
+  --accent-from: #fbbf24;
+  --accent-to: #d97706;
+}
 
-            File.WriteAllText(e, x, Encoding.UTF8);
+/* ---------- 2. Сброс и базовая типографика ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-            Console.WriteLine("\nЗАШИФРОВАННЫЙ ТЕКСТ:");
-            Console.WriteLine(x);
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+figure {
+  margin: 0;
+}
 
-            // Дешифрование
-            string y = Decrypt(x);
+ul {
+  padding: 0;
+  list-style: none;
+}
 
-            File.WriteAllText(d, y, Encoding.UTF8);
+img {
+  display: block;
+  max-width: 100%;
+}
 
-            Console.WriteLine("\nРАСШИФРОВАННЫЙ ТЕКСТ:");
-            Console.WriteLine(y);
+a {
+  color: inherit;
+}
 
-            // Проверка
-            bool z = c.ToUpperInvariant() == y;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
 
-            Console.WriteLine("\nПРОВЕРКА:");
-            Console.WriteLine(z
-                ? "Тексты совпадают!"
-                : "Тексты не совпадают!");
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 32rem at 12% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+    radial-gradient(48rem 28rem at 100% 0%, rgba(14, 165, 233, 0.1), transparent 55%);
+  -webkit-font-smoothing: antialiased;
+}
 
-            Console.WriteLine("\nФайлы encrypted.txt и decrypted.txt созданы.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("Ошибка: " + ex.Message);
-        }
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 
-        Console.WriteLine("\nНажмите любую клавишу...");
-        Console.ReadKey();
-    }
+.skip-link {
+  position: absolute;
+  top: -3.5rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--transition);
+}
 
-    // Создание квадрата Полибия
-    static void Create(string k)
-    {
-        List<char> s = new List<char>();
+.skip-link:focus {
+  top: 0.75rem;
+}
 
-        foreach (char c in k.ToUpperInvariant())
-        {
-            if (a.Contains(c) && !s.Contains(c))
-                s.Add(c);
-        }
+/* ---------- 3. Кнопки ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
 
-        foreach (char c in a)
-        {
-            if (!s.Contains(c))
-                s.Add(c);
-        }
+.btn:active {
+  transform: translateY(1px);
+}
 
-        if (s.Count != 36)
-            throw new Exception("Ошибка формирования квадрата!");
+.btn--primary {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: 0 8px 18px -10px var(--primary);
+}
 
-        p.Clear();
+.btn--primary:hover {
+  background: var(--primary-hover);
+}
 
-        for (int i = 0; i < 36; i++)
-        {
-            int r = i / 6;
-            int j = i % 6;
+.btn--text {
+  background: transparent;
+  color: var(--text-muted);
+}
 
-            q[r, j] = s[i];
+.btn--text:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
 
-            p[s[i]] = (r + 1, j + 1);
-        }
-    }
+.btn--outline {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
 
-    // Вывод квадрата
-    static void Show()
-    {
-        for (int i = 0; i < 6; i++)
-        {
-            for (int j = 0; j < 6; j++)
-            {
-                Console.Write(q[i, j] == ' '
-                    ? "ПР"
-                    : q[i, j].ToString());
+.btn--outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
 
-                Console.Write("\t");
-            }
+.btn--back {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+}
 
-            Console.WriteLine();
-        }
-    }
+/* ---------- 4. Шапка и навигация ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
 
-    // Шифрование
-    static string Encrypt(string t)
-    {
-        StringBuilder r = new StringBuilder();
+.header__container {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  width: 100%;
+  max-width: var(--container);
+  min-height: var(--header-h);
+  margin-inline: auto;
+  padding: 0.5rem clamp(1rem, 4vw, 2rem);
+}
 
-        foreach (char c in t.ToUpperInvariant())
-        {
-            if (c == '\r' || c == '\n')
-            {
-                r.Append(c);
-                continue;
-            }
+.logo {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  background: linear-gradient(90deg, var(--primary), #0ea5e9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-            if (!p.ContainsKey(c))
-                throw new Exception("Недопустимый символ: " + c);
+/* На десктопе панель «растворяется»: nav и actions становятся
+   прямыми флекс-элементами шапки. На мобильных это выпадающее меню. */
+.header__panel {
+  display: contents;
+}
 
-            var v = p[c];
+.nav-menu__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
 
-            r.Append(v.Item1);
-            r.Append(v.Item2);
-        }
+.nav-menu__link {
+  display: inline-block;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color var(--transition),
+    background-color var(--transition);
+}
 
-        return r.ToString();
-    }
+.nav-menu__link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
 
-    // Дешифрование
-    static string Decrypt(string t)
-    {
-        StringBuilder r = new StringBuilder();
+.nav-menu__link[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
 
-        int i = 0;
+.header__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
 
-        while (i < t.Length)
-        {
-            if (t[i] == '\r' || t[i] == '\n')
-            {
-                r.Append(t[i]);
-                i++;
-                continue;
-            }
+/* ---------- 5. Бургер-меню ---------- */
+/* Чекбокс визуально скрыт, но остаётся фокусируемым (доступность) */
+.burger-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
 
-            if (i + 1 >= t.Length)
-                throw new Exception("Неполная пара координат!");
+.burger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
 
-            int x = t[i] - '0';
-            int y = t[i + 1] - '0';
+.burger-btn span {
+  position: relative;
+  display: block;
+  width: 1.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: background-color var(--transition);
+}
 
-            if (x < 1 || x > 6 || y < 1 || y > 6)
-                throw new Exception("Некорректные координаты!");
+.burger-btn span::before,
+.burger-btn span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: inherit;
+  background: var(--text);
+  transition: transform var(--transition);
+}
 
-            r.Append(q[x - 1, y - 1]);
+.burger-btn span::before {
+  top: -6px;
+}
 
-            i += 2;
-        }
+.burger-btn span::after {
+  top: 6px;
+}
 
-        return r.ToString();
-    }
+.burger-toggle:checked + .burger-btn span {
+  background: transparent;
+}
+
+.burger-toggle:checked + .burger-btn span::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.burger-toggle:checked + .burger-btn span::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.burger-toggle:focus-visible + .burger-btn {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 6. Главная: карточки команды ---------- */
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2rem) clamp(2.5rem, 6vw, 4rem);
+}
+
+.page-title {
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.card-grid {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.profile-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.profile-card__avatar-wrapper {
+  display: grid;
+  place-items: center;
+  padding: 1.75rem;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+}
+
+.profile-card__avatar-placeholder {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.profile-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.35rem 1.5rem;
+}
+
+.profile-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.profile-card__name {
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.profile-card__role {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.profile-card__bio {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.profile-card__footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.profile-card__footer .btn {
+  width: 100%;
+}
+
+/* ---------- 7. Секция «Проекты» ---------- */
+.section {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.section__title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+
+.projects-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.project-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.project-item:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.project-item__title {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.project-item__desc {
+  color: var(--text-muted);
+  font-size: 0.925rem;
+}
+
+.project-item__tag {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 8. Страница профиля ---------- */
+.profile-nav {
+  margin-bottom: 1.25rem;
+}
+
+.profile-detail {
+  max-width: 56rem;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-detail__banner {
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+}
+
+.profile-detail__avatar {
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.profile-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.25rem) clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.profile-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-detail__name {
+  font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.profile-detail__role {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.profile-detail__bio {
+  max-width: 65ch;
+  color: var(--text-muted);
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.profile-section__title {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skill-tag {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.skill-tag:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---------- 9. Подвал ---------- */
+/* Страница 404 */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.notice .page-title {
+  margin-bottom: 0;
+}
+
+.footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.footer__container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: space-between;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 1rem;
+}
+
+.footer__brand {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.footer__note {
+  max-width: 42ch;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer__contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-style: normal;
+}
+
+.footer__contacts a {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.footer__contacts a:hover {
+  color: var(--primary);
+}
+
+.footer__copy {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0 clamp(1rem, 4vw, 2rem) 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- 10. Адаптив ---------- */
+@media (max-width: 860px) {
+  .burger-btn {
+    display: inline-flex;
+  }
+
+  .header__panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: calc(100dvh - var(--header-h));
+    padding: 0.75rem clamp(1rem, 4vw, 2rem) 1rem;
+    overflow: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-0.5rem);
+    transition:
+      opacity var(--transition),
+      transform var(--transition),
+      visibility var(--transition);
+  }
+
+  .burger-toggle:checked ~ .header__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .nav-menu__list {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .nav-menu__link {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .header__actions {
+    margin-left: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .header__actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .header__actions {
+    flex-direction: column;
+  }
+}
+
+/* ---------- 11. Доступность ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --surface-2: #1a2130;
+    --text: #e8ecf5;
+    --text-muted: #9aa5b8;
+    --border: #243044;
+    --border-strong: #33415a;
+
+    --primary: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-contrast: #0b0e14;
+    --primary-soft: rgba(129, 140, 248, 0.16);
+
+    --header-bg: rgba(11, 14, 20, 0.82);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+
+    color-scheme: dark;
+  }
+
+  body {
+    background-image:
+      radial-gradient(60rem 32rem at 12% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+      radial-gradient(48rem 28rem at 100% 0%, rgba(14, 165, 233, 0.12), transparent 55%);
+  }
+
+  .logo {
+    background: linear-gradient(90deg, #a5b4fc, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
