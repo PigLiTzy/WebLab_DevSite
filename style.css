@@ -746,6 +746,14 @@ body {
 @media (max-width: 860px) {
   .burger-btn {
     display: inline-flex;
+    order: 2;
+    margin-left: 0.5rem;
+  }
+
+  /* Переключатель темы остаётся в шапке, слева от бургера */
+  .theme-toggle {
+    order: 1;
+    margin-left: auto;
   }
 
   .header__panel {
