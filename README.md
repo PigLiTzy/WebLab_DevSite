@@ -51,6 +51,10 @@ python -m http.server 8000
 - **Доступность**: skip-link, `aria-current`, `aria-controls`, видимый `:focus-visible`,
   декоративные аватары помечены `aria-hidden`, поддержка `prefers-reduced-motion`.
 - **Адаптив**: 3 → 2 → 1 колонка, мобильная панель меню до 860px.
+- **FAQ** на нативных `<details>/<summary>` — раскрывается без JS, есть `+`/`−`
+  индикатор и стилизация под тему.
+- **Отзывы** — карточки с оценкой, текстом и автором; звёзды озвучиваются
+  скринридером через `visually-hidden`.
 - **Метаданные**: `description`, Open Graph, `theme-color`, SVG-favicon.
 - **Валидация HTML** в CI при каждом push и Pull Request.
 

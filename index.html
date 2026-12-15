@@ -38,6 +38,8 @@
             <li><a href="index.html" class="nav-menu__link" aria-current="page">Главная</a></li>
             <li><a href="#team" class="nav-menu__link">Команда</a></li>
             <li><a href="#projects" class="nav-menu__link">Проекты</a></li>
+            <li><a href="#faq" class="nav-menu__link">FAQ</a></li>
+            <li><a href="#reviews" class="nav-menu__link">Отзывы</a></li>
             <li><a href="#contacts" class="nav-menu__link">Контакты</a></li>
           </ul>
         </nav>
@@ -154,6 +156,133 @@
           </p>
           <span class="project-item__tag">Playwright • CI/CD • 2025</span>
         </article>
+      </div>
+    </section>
+
+    <!-- FAQ: нативный аккордеон без JS -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 class="section__title" id="faq-title">Частые вопросы</h2>
+      <p class="section__lead">Коротко о том, что чаще всего спрашивают новички перед стартом.</p>
+
+      <div class="faq">
+        <details class="faq__item">
+          <summary class="faq__question">С чего начать новичку?</summary>
+          <p class="faq__answer">
+            Начните с основ HTML и CSS: семантика тегов, Flexbox и CSS Grid. Затем соберите небольшую
+            страницу-визитку и покажите её команде — подскажем, что улучшить и куда двигаться дальше.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Нужен ли опыт работы, чтобы попасть в команду?</summary>
+          <p class="faq__answer">
+            Нет. Берём и с опытом, и без: важнее желание учиться и доводить задачи до конца.
+            Для новичков есть наставник и задачи, подобранные по уровню.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Какие технологии нужно знать?</summary>
+          <p class="faq__answer">
+            Для старта достаточно HTML, CSS и основ Git. JavaScript, React и тестирование
+            подтягиваются по ходу проектов — специально готовиться заранее не нужно.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Как проходит работа над проектом?</summary>
+          <p class="faq__answer">
+            Короткий созвон раз в неделю, задачи в трекере и код-ревью в Pull Request.
+            Каждый участник ведёт свою часть и получает обратную связь по коду и дизайну.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Сколько времени нужно уделять?</summary>
+          <p class="faq__answer">
+            Около 5–8 часов в неделю. График гибкий: участие спокойно совмещается с учёбой
+            или основной работой — главное, предупредить команду о загруженных неделях.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Помогаете ли с трудоустройством?</summary>
+          <p class="faq__answer">
+            Да: помогаем собрать портфолио и резюме, разбираем тестовые задания и готовим
+            к техническим собеседованиям. Лучшим участникам даём рекомендации.
+          </p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">Как с вами связаться?</summary>
+          <p class="faq__answer">
+            Почта <a href="mailto:hello@devsite.example">hello@devsite.example</a> или
+            <a href="https://github.com/PigLiTzy/WebLab_DevSite">GitHub проекта</a>.
+            Все контакты также есть в подвале сайта.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Отзывы участников -->
+    <section class="section" id="reviews" aria-labelledby="reviews-title">
+      <h2 class="section__title" id="reviews-title">Отзывы</h2>
+      <p class="section__lead">Что говорят те, кто уже прошёл путь от первого коммита до проекта в портфолио.</p>
+
+      <div class="reviews-grid">
+        <figure class="review">
+          <p class="review__rating">
+            <span aria-hidden="true">★★★★★</span>
+            <span class="visually-hidden">Оценка 5 из 5</span>
+          </p>
+          <blockquote class="review__text">
+            Пришла без опыта в вёрстке — через три месяца сделала первый проект в портфолио.
+            Больше всего помогли код-ревью: объясняют не «переделай», а почему так лучше.
+          </blockquote>
+          <figcaption class="review__author">
+            <span class="review__avatar" aria-hidden="true">ЕМ</span>
+            <span class="review__meta">
+              <span class="review__name">Екатерина Морозова</span>
+              <span class="review__role">Junior Frontend</span>
+            </span>
+          </figcaption>
+        </figure>
+
+        <figure class="review">
+          <p class="review__rating">
+            <span aria-hidden="true">★★★★★</span>
+            <span class="visually-hidden">Оценка 5 из 5</span>
+          </p>
+          <blockquote class="review__text">
+            Нравится, что задачи настоящие, а не учебные. Мой Pull Request прошёл ревью
+            и уехал в продакшн — это лучше любого курса.
+          </blockquote>
+          <figcaption class="review__author">
+            <span class="review__avatar" aria-hidden="true">ДК</span>
+            <span class="review__meta">
+              <span class="review__name">Дмитрий Ковалёв</span>
+              <span class="review__role">Стажёр-разработчик</span>
+            </span>
+          </figcaption>
+        </figure>
+
+        <figure class="review">
+          <p class="review__rating">
+            <span aria-hidden="true">★★★★☆</span>
+            <span class="visually-hidden">Оценка 4 из 5</span>
+          </p>
+          <blockquote class="review__text">
+            Гибкий график очень выручил: совмещала участие с учёбой. При этом никто не бросал —
+            всегда подсказывали и проверяли результат.
+          </blockquote>
+          <figcaption class="review__author">
+            <span class="review__avatar" aria-hidden="true">АЛ</span>
+            <span class="review__meta">
+              <span class="review__name">Анна Лебедева</span>
+              <span class="review__role">Студентка, участница хакатона</span>
+            </span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
