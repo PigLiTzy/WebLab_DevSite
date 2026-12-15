@@ -49,15 +49,36 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Run Lighthouse CI
-        run: npx --yes @lhci/cli autorun
+        shell: bash
+        run: |
+          set -o pipefail
+          npx --yes @lhci/cli autorun 2>&1 | tee lhci.log
         env:
           CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Show Lighthouse CI failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ ! -f lhci.log ]; then
+            echo "::error title=Lighthouse CI::Лог не создан — шаг не запускался"
+            exit 1
+          fi
+          tail -n 30 lhci.log | while IFS= read -r line; do
+            safe="${line//'%'/'%25'}"
+            safe="${safe//$'\r'/'%0D'}"
+            safe="${safe//$'\n'/'%0A'}"
+            echo "::error title=Lighthouse CI::$safe"
+          done
+          exit 1
 
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-report
-          path: .lighthouseci/
+          path: |
+            .lighthouseci/
+            lhci.log
           retention-days: 7
           if-no-files-found: ignore
