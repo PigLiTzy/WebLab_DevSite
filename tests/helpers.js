@@ -26,7 +26,6 @@ export async function loginViaUi(page, { email, password = "DemoPass123", rememb
   }
 
   await page.locator('#login-form button[type="submit"]').click();
-  await expect(page.locator("[data-form-status]")).toContainText("Открываем личный кабинет");
   await page.waitForURL("**/dashboard.html");
   await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
 }
@@ -39,7 +38,6 @@ export async function registerViaUi(page, { name, email, password = "DemoPass123
   await page.locator("#register-confirm").fill(password);
   await page.locator("#register-agree").check();
   await page.locator('#register-form button[type="submit"]').click();
-  await expect(page.locator("[data-form-status]")).toContainText("Аккаунт создан");
   await page.waitForURL("**/dashboard.html");
   await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
 }

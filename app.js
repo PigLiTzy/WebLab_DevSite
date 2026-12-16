@@ -116,7 +116,8 @@
 
   // «Запомнить меня» → localStorage, иначе sessionStorage. Если выбранное
   // хранилище недоступно (приватный режим), пробуем второе.
-  const saveUser = (user, preferLocal) => {
+  // event: "register" | "login" — нужно только для статистики активности.
+  const saveUser = (user, preferLocal, event) => {
     const clean = normalizeUser(user);
     if (!clean) return false;
 
@@ -127,6 +128,7 @@
       if (writeRaw(kind, USER_KEY, raw)) {
         removeRaw(kind === "local" ? "session" : "local", USER_KEY);
         forcedGuest = false;
+        touchActivity(clean.email, event === "register" ? "register" : event === "login" ? "login" : "visit");
         emitAuthChange();
         return true;
       }
@@ -188,6 +190,105 @@
     );
   };
 
+  /* ---------- Фото профиля и статистика активности ----------
+     Хранятся только в localStorage этого браузера, отдельно для каждого email.
+     Фото — сжатый квадрат 192×192 в JPEG (data URL), не больше ~300 КБ. */
+  const AVATARS_KEY = "devsite-avatars";
+  const ACTIVITY_KEY = "devsite-activity";
+  const MAX_AVATAR_LENGTH = 400000;
+  const AVATAR_DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const MAX_ACTIVITY_DAYS = 400;
+
+  const ownerKey = (email) => String(email || "").trim().toLowerCase() || "local";
+
+  const readLocalMap = (key) => {
+    const raw = readRaw("local", key);
+    if (!raw) return {};
+
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  };
+
+  const writeLocalMap = (key, map) => writeRaw("local", key, JSON.stringify(map));
+
+  const isSafeAvatar = (value) =>
+    typeof value === "string" && value.length <= MAX_AVATAR_LENGTH && AVATAR_DATA_RE.test(value);
+
+  const getAvatar = (email) => {
+    const value = readLocalMap(AVATARS_KEY)[ownerKey(email)];
+    return isSafeAvatar(value) ? value : "";
+  };
+
+  const setAvatar = (email, dataUrl) => {
+    if (!isSafeAvatar(dataUrl)) return false;
+
+    const map = readLocalMap(AVATARS_KEY);
+    map[ownerKey(email)] = dataUrl;
+    const saved = writeLocalMap(AVATARS_KEY, map);
+    if (saved) renderAuth();
+    return saved;
+  };
+
+  const removeAvatar = (email) => {
+    const map = readLocalMap(AVATARS_KEY);
+    const key = ownerKey(email);
+    if (!(key in map)) return true;
+
+    delete map[key];
+    const saved = writeLocalMap(AVATARS_KEY, map);
+    if (saved) renderAuth();
+    return saved;
+  };
+
+  const dayKey = (date) => {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  };
+
+  const normalizeActivity = (item) => {
+    if (!item || typeof item !== "object") return null;
+
+    const text = (value) => (typeof value === "string" && value ? value : "");
+    const days = Array.isArray(item.days)
+      ? item.days.filter((day) => typeof day === "string" && DAY_RE.test(day)).slice(-MAX_ACTIVITY_DAYS)
+      : [];
+    const logins = Number.isFinite(Number(item.logins)) ? Math.max(0, Math.round(Number(item.logins))) : 0;
+
+    return { created: text(item.created), lastSeen: text(item.lastSeen), days, logins };
+  };
+
+  const getActivity = (email) =>
+    normalizeActivity(readLocalMap(ACTIVITY_KEY)[ownerKey(email)]) || {
+      created: "",
+      lastSeen: "",
+      days: [],
+      logins: 0
+    };
+
+  const touchActivity = (email, event) => {
+    if (!email) return;
+
+    const key = ownerKey(email);
+    const map = readLocalMap(ACTIVITY_KEY);
+    const current = normalizeActivity(map[key]) || { created: "", lastSeen: "", days: [], logins: 0 };
+    const now = new Date();
+    const today = dayKey(now);
+
+    if (!current.created || event === "register") current.created = now.toISOString();
+    if (event === "login" || event === "register") current.logins += 1;
+    current.lastSeen = now.toISOString();
+    if (!current.days.includes(today)) current.days = [...current.days, today].slice(-MAX_ACTIVITY_DAYS);
+
+    map[key] = current;
+    writeLocalMap(ACTIVITY_KEY, map);
+  };
+
   /* ---------- Надёжность пароля (общая для регистрации и кабинета) ---------- */
   const LETTER_RE = /[A-Za-zА-Яа-яЁё]/;
   const DIGIT_RE = /\d/;
@@ -220,7 +321,18 @@
     userBlock.hidden = !user;
 
     if (userNameEl) userNameEl.textContent = user ? user.name : "";
-    if (userAvatarEl) userAvatarEl.textContent = user ? getInitials(user.name) : "?";
+
+    if (userAvatarEl) {
+      const photo = user ? getAvatar(user.email) : "";
+      userAvatarEl.classList.toggle("is-photo", Boolean(photo));
+      userAvatarEl.textContent = photo ? "" : user ? getInitials(user.name) : "?";
+      if (photo) {
+        userAvatarEl.style.backgroundImage = `url("${photo}")`;
+      } else {
+        userAvatarEl.style.removeProperty("background-image");
+      }
+    }
+
     if (userChip) userChip.title = user ? user.name : "";
   }
 
@@ -248,6 +360,10 @@
     normalizeName,
     passwordScore,
     passwordLabels,
+    getAvatar,
+    setAvatar,
+    removeAvatar,
+    getActivity,
     onChange(listener) {
       if (typeof listener !== "function") return () => {};
       authListeners.add(listener);
@@ -256,6 +372,12 @@
   };
 
   renderAuth();
+
+  // Каждый заход на страницу сайта отмечается в статистике активности
+  (() => {
+    const user = getUser();
+    if (user) touchActivity(user.email, "visit");
+  })();
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", clearUser);

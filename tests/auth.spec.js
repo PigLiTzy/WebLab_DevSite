@@ -36,11 +36,12 @@ test.describe("Вход, регистрация и личный кабинет",
     // Вход без «Запомнить меня» — сессия только в sessionStorage
     await page.locator("#login-email").fill("alex.petrov@example.com");
     await page.locator("#login-password").fill("DemoPass123");
-    await form.locator('button[type="submit"]').click();
-    await expect(status).toContainText("Вы вошли как Alex Petrov");
-    await expect(status).toContainText("Открываем личный кабинет");
 
+    // Редирект в кабинет происходит сразу после отправки, без паузы
+    const startedAt = Date.now();
+    await form.locator('button[type="submit"]').click();
     await page.waitForURL("**/dashboard.html");
+    expect(Date.now() - startedAt).toBeLessThan(2500);
     await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
     await expect(page.locator("header [data-user-name]")).toHaveText("Alex Petrov");
     await expect(page.locator("header [data-user-avatar]")).toHaveText("AP");
@@ -119,11 +120,11 @@ test.describe("Вход, регистрация и личный кабинет",
     await page.locator("#register-agree").check();
     await expect(page.locator("#register-agree-error")).toHaveText("");
 
+    // После регистрации кабинет открывается сразу, без искусственной задержки
+    const startedAt = Date.now();
     await form.locator('button[type="submit"]').click();
-    await expect(status).toContainText("Аккаунт создан. Добро пожаловать, Анна Тестова!");
-    await expect(status).toContainText("Открываем личный кабинет");
-
-    await page.waitForURL("**/dashboard.html");
+    await page.waitForURL("**/dashboard.html", { timeout: 5000 });
+    expect(Date.now() - startedAt).toBeLessThan(2500);
     await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
     await expect(page.locator("header [data-user-name]")).toHaveText("Анна Тестова");
     await expect(page.locator("header [data-user-avatar]")).toHaveText("АТ");

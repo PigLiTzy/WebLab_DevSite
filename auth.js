@@ -170,22 +170,19 @@
     const remember = field("remember");
     const preferLocal = mode === "register" || Boolean(remember && remember.checked);
 
-    if (!DS.saveUser({ name, email }, preferLocal)) {
+    if (!DS.saveUser({ name, email }, preferLocal, mode)) {
       setStatus("Не удалось сохранить вход: браузер запретил хранилище. Разрешите localStorage и попробуйте снова.", "error");
       return;
     }
 
     setStatus(
-      mode === "register"
-        ? `Аккаунт создан. Добро пожаловать, ${name}! Открываем личный кабинет…`
-        : `Вы вошли как ${name}. Открываем личный кабинет…`,
+      mode === "register" ? `Аккаунт создан. Добро пожаловать, ${name}!` : `Вы вошли как ${name}.`,
       "success"
     );
 
     if (submitBtn) submitBtn.disabled = true;
 
-    window.setTimeout(() => {
-      window.location.href = "dashboard.html";
-    }, 900);
+    // Открываем личный кабинет сразу, без искусственной задержки
+    window.location.href = "dashboard.html";
   });
 })();

@@ -18,10 +18,18 @@
   const LETTER_RE = /[A-Za-zА-Яа-яЁё]/;
   const DIGIT_RE = /\d/;
   const SAVED_KEY = "devsite-saved-projects";
+  const REVIEWS_KEY = "devsite-reviews";
+  const AVATAR_SIZE = 192;
+  const MAX_AVATAR_SOURCE = 5 * 1024 * 1024;
+  const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
   const avatars = [...document.querySelectorAll("[data-dashboard-avatar]")];
   const nameTargets = [...document.querySelectorAll("[data-dashboard-name]")];
   const emailTargets = [...document.querySelectorAll("[data-dashboard-email]")];
+  const avatarInput = document.querySelector("[data-avatar-input]");
+  const avatarPickButtons = [...document.querySelectorAll("[data-avatar-pick]")];
+  const avatarRemoveBtn = document.querySelector("[data-avatar-remove]");
+  const avatarStatus = document.querySelector("[data-avatar-status]");
 
   const setError = (input, message) => {
     const error = document.getElementById(input.id + "-error");
@@ -94,6 +102,126 @@
       if (profileName.value.trim() !== "" || profileName.getAttribute("aria-invalid") === "true") {
         validateProfileName();
       }
+    });
+  }
+
+  /* ---------- Фото профиля ---------- */
+  const renderAvatar = (user) => {
+    const photo = user ? DS.getAvatar(user.email) : "";
+
+    avatars.forEach((el) => {
+      el.classList.toggle("is-photo", Boolean(photo));
+      el.textContent = photo ? "" : user ? DS.getInitials(user.name) : "?";
+      if (photo) {
+        el.style.backgroundImage = `url("${photo}")`;
+      } else {
+        el.style.removeProperty("background-image");
+      }
+    });
+
+    if (avatarRemoveBtn) avatarRemoveBtn.hidden = !photo;
+  };
+
+  // Читает файл, обрезает квадрат по центру и сжимает в JPEG 192×192,
+  // чтобы фото занимало в localStorage считаные килобайты.
+  const compressAvatar = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onerror = () => reject(new Error("read"));
+      reader.onload = () => {
+        const image = new Image();
+
+        image.onerror = () => reject(new Error("decode"));
+        image.onload = () => {
+          const side = Math.min(image.naturalWidth, image.naturalHeight);
+          const canvas = document.createElement("canvas");
+          const context = side > 0 ? canvas.getContext("2d") : null;
+
+          if (!context) {
+            reject(new Error("canvas"));
+            return;
+          }
+
+          const sx = (image.naturalWidth - side) / 2;
+          const sy = (image.naturalHeight - side) / 2;
+
+          canvas.width = AVATAR_SIZE;
+          canvas.height = AVATAR_SIZE;
+          // Белая подложка — чтобы прозрачный PNG не стал чёрным в JPEG
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+          context.imageSmoothingQuality = "high";
+          context.drawImage(image, sx, sy, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+
+          try {
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          } catch (error) {
+            reject(new Error("encode"));
+          }
+        };
+        image.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+  avatarPickButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!DS.getUser() || !avatarInput) return;
+      setStatus(avatarStatus, "", "");
+      avatarInput.click();
+    });
+  });
+
+  if (avatarInput) {
+    avatarInput.addEventListener("change", async () => {
+      const file = avatarInput.files && avatarInput.files[0];
+      avatarInput.value = "";
+      const user = DS.getUser();
+      if (!file || !user) return;
+
+      if (!AVATAR_TYPES.includes(file.type)) {
+        setStatus(avatarStatus, "Поддерживаются только JPG, PNG и WebP.", "error");
+        return;
+      }
+
+      if (file.size > MAX_AVATAR_SOURCE) {
+        setStatus(avatarStatus, "Файл слишком большой — максимум 5 МБ.", "error");
+        return;
+      }
+
+      setStatus(avatarStatus, "Обрабатываем фото…", "");
+
+      try {
+        const dataUrl = await compressAvatar(file);
+        const current = DS.getUser();
+        if (!current) return;
+
+        if (!DS.setAvatar(current.email, dataUrl)) {
+          setStatus(avatarStatus, "Не удалось сохранить фото: браузер запретил хранилище.", "error");
+          return;
+        }
+
+        renderAvatar(current);
+        setStatus(avatarStatus, "Фото профиля обновлено — оно уже в шапке и в кабинете.", "success");
+      } catch (error) {
+        setStatus(avatarStatus, "Не удалось прочитать файл. Попробуйте другое изображение.", "error");
+      }
+    });
+  }
+
+  if (avatarRemoveBtn) {
+    avatarRemoveBtn.addEventListener("click", () => {
+      const user = DS.getUser();
+      if (!user) return;
+
+      if (!DS.removeAvatar(user.email)) {
+        setStatus(avatarStatus, "Не удалось удалить фото: браузер запретил хранилище.", "error");
+        return;
+      }
+
+      renderAvatar(user);
+      setStatus(avatarStatus, "Фото удалено — снова показываем инициалы.", "success");
     });
   }
 
@@ -263,6 +391,7 @@
 
     if (savedCount) savedCount.textContent = `Сохранено: ${count} из ${saveButtons.length}`;
     if (savedEmpty) savedEmpty.hidden = count > 0;
+    updateStats(user);
   };
 
   saveButtons.forEach((button) => {
@@ -283,6 +412,116 @@
     });
   });
 
+  /* ---------- Статистика активности ---------- */
+  const statTargets = {
+    days: document.querySelector('[data-stat="days"]'),
+    activeDays: document.querySelector('[data-stat="active-days"]'),
+    saved: document.querySelector('[data-stat="saved"]'),
+    reviews: document.querySelector('[data-stat="reviews"]')
+  };
+  const statHints = {
+    days: document.querySelector('[data-stat-hint="days"]'),
+    activeDays: document.querySelector('[data-stat-hint="active-days"]'),
+    saved: document.querySelector('[data-stat-hint="saved"]'),
+    reviews: document.querySelector('[data-stat-hint="reviews"]')
+  };
+  const statLast = document.querySelector("[data-stat-last]");
+  const dateFormatter = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  const shortDateFormatter = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
+  const dateTimeFormatter = new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  const parseDate = (value) => {
+    if (typeof value !== "string" || !value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+
+  const plural = (count, one, few, many) => {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  };
+
+  const readReviews = () => {
+    try {
+      const raw = localStorage.getItem(REVIEWS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  };
+
+  // Свои отзывы: по email автора, а для старых записей без email — по имени
+  const countUserReviews = (user) => {
+    const email = ownerKey(user);
+    const name = DS.normalizeName(user.name).toLowerCase();
+
+    return readReviews().filter((item) => {
+      if (!item || typeof item !== "object") return false;
+      const itemEmail = typeof item.email === "string" ? item.email.trim().toLowerCase() : "";
+      if (itemEmail) return itemEmail === email;
+      return typeof item.name === "string" && DS.normalizeName(item.name).toLowerCase() === name;
+    }).length;
+  };
+
+  const updateStats = (user) => {
+    if (!user) return;
+
+    const activity = DS.getActivity(user.email);
+    const created = parseDate(activity.created);
+    const lastSeen = parseDate(activity.lastSeen);
+    const now = new Date();
+    let daysWithUs = 1;
+
+    if (created) {
+      const start = new Date(created.getFullYear(), created.getMonth(), created.getDate());
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      daysWithUs = Math.max(1, Math.round((today - start) / 86400000) + 1);
+    }
+
+    const activeDays = Math.max(activity.days.length, 1);
+    const savedTotal = getSavedIds(user).length;
+    const reviewsTotal = countUserReviews(user);
+
+    if (statTargets.days) statTargets.days.textContent = String(daysWithUs);
+    if (statTargets.activeDays) statTargets.activeDays.textContent = String(activeDays);
+    if (statTargets.saved) statTargets.saved.textContent = String(savedTotal);
+    if (statTargets.reviews) statTargets.reviews.textContent = String(reviewsTotal);
+
+    if (statHints.days) {
+      if (!created) {
+        statHints.days.textContent = "с сегодняшнего дня";
+      } else if (created.getFullYear() === now.getFullYear()) {
+        // В текущем году год не пишем — подсказка короче и не переносится
+        statHints.days.textContent = `с ${shortDateFormatter.format(created)}`;
+      } else {
+        statHints.days.textContent = `с ${dateFormatter.format(created)}`;
+      }
+    }
+    if (statHints.activeDays) {
+      statHints.activeDays.textContent = `${activeDays} ${plural(activeDays, "день", "дня", "дней")} с заходом на сайт`;
+    }
+    if (statHints.saved) statHints.saved.textContent = `из ${projectIds.length}`;
+    if (statHints.reviews) {
+      statHints.reviews.textContent = reviewsTotal > 0 ? "на главной странице" : "пока ни одного";
+    }
+    if (statLast) {
+      const parts = [];
+      if (lastSeen) parts.push(`Последний визит: ${dateTimeFormatter.format(lastSeen)}`);
+      if (activity.logins > 0) parts.push(`входов: ${activity.logins}`);
+      statLast.textContent = parts.length ? parts.join(" · ") : "Последний визит: —";
+    }
+  };
+
   /* ---------- Отрисовка состояния сессии ---------- */
   const render = (user) => {
     const current = user === undefined ? DS.getUser() : user;
@@ -291,15 +530,14 @@
     accountSection.hidden = !current;
 
     if (!current) {
+      renderAvatar(null);
       nameTargets.forEach((el) => {
         el.textContent = "";
       });
       return;
     }
 
-    avatars.forEach((el) => {
-      el.textContent = DS.getInitials(current.name);
-    });
+    renderAvatar(current);
     nameTargets.forEach((el) => {
       el.textContent = current.name;
     });
@@ -311,6 +549,12 @@
 
     renderSaved(current);
   };
+
+  // Изменения в соседней вкладке (отзыв, проект, фото) — обновляем кабинет
+  window.addEventListener("storage", (event) => {
+    const keys = ["devsite-reviews", "devsite-saved-projects", "devsite-activity", "devsite-avatars", "devsite-user"];
+    if (!event.key || keys.includes(event.key)) render(DS.getUser());
+  });
 
   document.querySelectorAll("[data-dashboard-logout]").forEach((button) => {
     button.addEventListener("click", () => DS.clearUser());

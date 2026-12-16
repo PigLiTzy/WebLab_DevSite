@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — DevSite</title>
-  <meta name="description" content="Личный кабинет DevSite: редактирование имени, смена пароля (демо) и сохранённые проекты команды.">
+  <meta name="description" content="Личный кабинет DevSite: профиль с фото, статистика активности, смена пароля (демо) и сохранённые проекты команды.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#4f46e5">
   <link rel="canonical" href="https://piglitzy.github.io/WebLab_DevSite/dashboard.html">
@@ -115,7 +115,15 @@
     <!-- Кабинет вошедшего пользователя -->
     <section class="dashboard" data-dashboard="account" aria-labelledby="dashboard-title" hidden>
       <article class="dashboard-hero">
-        <div class="dashboard-hero__avatar" aria-hidden="true" data-dashboard-avatar>?</div>
+        <div class="dashboard-hero__media">
+          <div class="dashboard-hero__avatar" aria-hidden="true" data-dashboard-avatar>?</div>
+          <button type="button" class="dashboard-hero__avatar-btn" data-avatar-pick aria-label="Загрузить фото профиля" title="Загрузить фото профиля">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+              <circle cx="12" cy="13" r="3.2"></circle>
+            </svg>
+          </button>
+        </div>
         <div class="dashboard-hero__info">
           <p class="dashboard-hero__eyebrow">Личный кабинет</p>
           <h1 class="dashboard-hero__title" id="dashboard-title">Здравствуйте, <span data-dashboard-name></span>!</h1>
@@ -126,6 +134,36 @@
         </div>
         <button type="button" class="btn btn--outline dashboard-hero__logout" data-dashboard-logout>Выйти из аккаунта</button>
       </article>
+
+      <!-- Статистика активности: считается по данным этого браузера -->
+      <section class="dashboard-stats" aria-labelledby="stats-title">
+        <div class="dashboard-stats__head">
+          <h2 class="dashboard-card__title" id="stats-title">Статистика активности</h2>
+          <p class="dashboard-stats__last" data-stat-last>Последний визит: —</p>
+        </div>
+        <ul class="stat-grid">
+          <li class="stat-card">
+            <p class="stat-card__label">Дней с нами</p>
+            <p class="stat-card__value" data-stat="days">—</p>
+            <p class="stat-card__hint" data-stat-hint="days">с момента регистрации</p>
+          </li>
+          <li class="stat-card">
+            <p class="stat-card__label">Активных дней</p>
+            <p class="stat-card__value" data-stat="active-days">—</p>
+            <p class="stat-card__hint" data-stat-hint="active-days">дней с заходом на сайт</p>
+          </li>
+          <li class="stat-card">
+            <p class="stat-card__label">Сохранено проектов</p>
+            <p class="stat-card__value" data-stat="saved">—</p>
+            <p class="stat-card__hint" data-stat-hint="saved">из 3</p>
+          </li>
+          <li class="stat-card">
+            <p class="stat-card__label">Отзывов написано</p>
+            <p class="stat-card__value" data-stat="reviews">—</p>
+            <p class="stat-card__hint" data-stat-hint="reviews">в этом браузере</p>
+          </li>
+        </ul>
+      </section>
 
       <div class="dashboard-grid">
         <!-- Редактирование имени -->
@@ -146,6 +184,17 @@
               <span class="field__label">Email</span>
               <p class="profile-email" data-dashboard-email>—</p>
               <p class="field__hint">Email менять нельзя — это демо-аккаунт.</p>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Фото профиля</span>
+              <input class="visually-hidden" id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-label="Выбрать фото профиля" data-avatar-input>
+              <div class="avatar-actions">
+                <button type="button" class="btn btn--outline btn--back" data-avatar-pick>Загрузить фото</button>
+                <button type="button" class="btn btn--text btn--back" data-avatar-remove hidden>Удалить фото</button>
+              </div>
+              <p class="field__hint">JPG, PNG или WebP до 5 МБ. Фото обрезается до квадрата 192×192 и хранится только в этом браузере.</p>
+              <p class="auth-form__status" role="status" aria-live="polite" data-avatar-status></p>
             </div>
 
             <button type="submit" class="btn btn--primary">Сохранить имя</button>

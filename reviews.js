@@ -113,7 +113,10 @@
     const rating = Number(item.rating);
 
     if (!name || !text || !Number.isFinite(rating) || rating < 1 || rating > 5) return null;
-    return { name, text, rating: Math.round(rating) };
+
+    // email авторизованного автора — чтобы кабинет мог посчитать его отзывы
+    const email = typeof item.email === "string" ? item.email.trim().toLowerCase().slice(0, 120) : "";
+    return { name, text, rating: Math.round(rating), email };
   };
 
   const readReviews = () => {
@@ -260,10 +263,12 @@
       return;
     }
 
+    const author = DS ? DS.getUser() : null;
     const review = {
       name: nameInput.value.trim(),
       rating: getRating(),
-      text: textInput.value.trim()
+      text: textInput.value.trim(),
+      email: author ? author.email : ""
     };
 
     const list = [review, ...readReviews()].slice(0, MAX_SAVED);
