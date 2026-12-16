@@ -235,38 +235,46 @@ test.describe("Вход, регистрация и личный кабинет",
     const devui = page.locator('[data-save-project="devui"]');
     const analytics = page.locator('[data-save-project="analytics"]');
 
-    await expect(count).toHaveText("Сохранено: 0 из 3");
+    await expect(count).toHaveText("Сохранено: 0 из 6");
     await expect(empty).toBeVisible();
 
     await devui.click();
     await expect(devui).toHaveAttribute("aria-pressed", "true");
     await expect(devui.locator("[data-save-label]")).toHaveText("Сохранено");
     await expect(page.locator('.saved-project[data-project-id="devui"]')).toHaveClass(/is-saved/);
-    await expect(count).toHaveText("Сохранено: 1 из 3");
+    await expect(count).toHaveText("Сохранено: 1 из 6");
     await expect(empty).toBeHidden();
 
     await analytics.click();
     await expect(analytics).toHaveAttribute("aria-pressed", "true");
-    await expect(count).toHaveText("Сохранено: 2 из 3");
+    await expect(count).toHaveText("Сохранено: 2 из 6");
+
+    // Новый проект из добавленных тоже сохраняется
+    const onboarding = page.locator('[data-save-project="onboarding"]');
+    await expect(page.locator("[data-save-project]")).toHaveCount(6);
+    await onboarding.click();
+    await expect(onboarding).toHaveAttribute("aria-pressed", "true");
+    await expect(count).toHaveText("Сохранено: 3 из 6");
 
     const savedMap = await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-saved-projects")));
-    expect(savedMap).toEqual({ "alex.test@example.com": ["devui", "analytics"] });
+    expect(savedMap).toEqual({ "alex.test@example.com": ["devui", "analytics", "onboarding"] });
 
     // Выбор сохраняется после перезагрузки
     await page.reload();
     await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
     await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-save-project="analytics"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-save-project="onboarding"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-save-project="e2e"]')).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 2 из 3");
+    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 3 из 6");
 
     // Снимаем отметку
     await page.locator('[data-save-project="devui"]').click();
     await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator('[data-save-project="devui"] [data-save-label]')).toHaveText("Сохранить");
-    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 1 из 3");
+    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 2 из 6");
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-saved-projects")))).toEqual({
-      "alex.test@example.com": ["analytics"]
+      "alex.test@example.com": ["analytics", "onboarding"]
     });
 
     // Имя сохранилось после перезагрузки

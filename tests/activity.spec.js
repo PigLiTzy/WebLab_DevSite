@@ -113,7 +113,8 @@ test.describe("Кабинет: фото профиля и статистика �
     await expect(stat("reviews")).toHaveText("0");
     await expect(page.locator("[data-stat-last]")).toContainText("Последний визит:");
     await expect(page.locator("[data-stat-last]")).toContainText("входов: 1");
-    await expect(page.locator('[data-stat-hint="saved"]')).toHaveText("из 3");
+    await expect(page.locator('[data-stat-hint="saved"]')).toHaveText("из 6");
+    await expect(page.locator("[data-save-project]")).toHaveCount(6);
 
     // Отмечаем проекты — счётчик обновляется сразу
     await page.locator('[data-save-project="devui"]').click();

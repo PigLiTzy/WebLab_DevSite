@@ -164,7 +164,7 @@
           <li class="stat-card">
             <p class="stat-card__label">Сохранено проектов</p>
             <p class="stat-card__value" data-stat="saved">—</p>
-            <p class="stat-card__hint" data-stat-hint="saved">из 3</p>
+            <p class="stat-card__hint" data-stat-hint="saved">из 6</p>
           </li>
           <li class="stat-card">
             <p class="stat-card__label">Отзывов написано</p>
@@ -181,7 +181,7 @@
             <h2 class="dashboard-card__title" id="saved-title">Сохранённые проекты</h2>
             <p class="dashboard-card__lead">Отметьте проекты команды, которые хотите держать под рукой. Список хранится в этом браузере.</p>
           </div>
-          <p class="dashboard-saved__count" role="status" aria-live="polite" data-saved-count>Сохранено: 0 из 3</p>
+          <p class="dashboard-saved__count" role="status" aria-live="polite" data-saved-count>Сохранено: 0 из 6</p>
         </div>
         <p class="dashboard-saved__empty" data-saved-empty hidden>Пока ничего не сохранено — нажмите «Сохранить» на карточке проекта.</p>
 
@@ -221,6 +221,48 @@
               <span class="project-item__tag">Playwright • CI/CD • 2025</span>
             </div>
             <button type="button" class="chip saved-project__toggle" data-save-project="e2e" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </article>
+
+          <article class="saved-project" data-project-id="api">
+            <div class="saved-project__body">
+              <h3 class="saved-project__title">API учебной платформы</h3>
+              <p class="saved-project__desc">REST API для курсов, заданий и прогресса учеников: понятная документация и покрытие тестами.</p>
+              <span class="project-item__tag">Django • PostgreSQL • 2025</span>
+            </div>
+            <button type="button" class="chip saved-project__toggle" data-save-project="api" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </article>
+
+          <article class="saved-project" data-project-id="devops">
+            <div class="saved-project__body">
+              <h3 class="saved-project__title">Конвейер сборки и деплоя DevSite</h3>
+              <p class="saved-project__desc">Автоматическая проверка HTML, smoke-тесты и публикация на GitHub Pages при каждом коммите в main.</p>
+              <span class="project-item__tag">GitHub Actions • Docker • 2025</span>
+            </div>
+            <button type="button" class="chip saved-project__toggle" data-save-project="devops" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </article>
+
+          <article class="saved-project" data-project-id="onboarding">
+            <div class="saved-project__body">
+              <h3 class="saved-project__title">Онбординг новых участников</h3>
+              <p class="saved-project__desc">Чек-лист первых двух недель: доступы, наставник, первая задача и знакомство с процессами команды.</p>
+              <span class="project-item__tag">Kanban • 2024</span>
+            </div>
+            <button type="button" class="chip saved-project__toggle" data-save-project="onboarding" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
                 <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
               </svg>

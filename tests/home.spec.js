@@ -11,6 +11,18 @@ test.describe("Главная страница", () => {
     await expect(page.locator("h1")).toHaveText("Наша команда");
     await expect(page.locator(".profile-card:visible")).toHaveCount(6);
     await expect(page.locator("[data-team-count]")).toHaveText("Показано участников: 6 из 6");
+
+    // В разделе «Проекты» — шесть карточек, включая новые
+    const projects = page.locator("#projects .project-item");
+    await expect(projects).toHaveCount(6);
+    await expect(projects.locator(".project-item__title")).toHaveText([
+      "Дизайн-система DevUI",
+      "Дашборд аналитики SaaS",
+      "E2E-автотесты портала",
+      "API учебной платформы",
+      "Конвейер сборки и деплоя DevSite",
+      "Онбординг новых участников"
+    ]);
     expect(errors).toEqual([]);
   });
 
