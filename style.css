@@ -313,8 +313,75 @@ body {
   height: 1.2rem;
 }
 
+/* Ссылка «К профилю»: создаётся в app.js на главной, если пользователь
+   смотрел чей-то профиль и перешёл в другой раздел. Слева внизу, чтобы
+   не мешать кнопке «Наверх» справа. */
+.profile-return {
+  position: fixed;
+  left: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100vw - 6rem);
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.profile-return:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.profile-return__arrow {
+  flex: 0 0 auto;
+  color: var(--primary);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.profile-return__label {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.profile-return__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .profile-return__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media print {
-  .to-top {
+  .to-top,
+  .profile-return {
     display: none !important;
   }
 }
@@ -401,6 +468,7 @@ body {
   gap: 0.5rem;
 }
 
+/* Чип пользователя — ссылка на личный кабинет, поэтому возвращает в профиль с любой страницы */
 .header__user {
   display: inline-flex;
   align-items: center;
@@ -410,9 +478,21 @@ body {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-2);
+  color: var(--text);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.2;
+  text-decoration: none;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+a.header__user:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .header__user-avatar {
@@ -1483,6 +1563,48 @@ body {
   gap: 1.5rem;
 }
 
+/* Вкладки кабинета: «Профиль» и «Настройки» — отдельные страницы,
+   поэтому из настроек всегда можно вернуться в профиль одним кликом */
+.account-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.3rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.account-tabs__link {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--transition),
+    background-color var(--transition);
+}
+
+.account-tabs__link:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.account-tabs__link[aria-current="page"] {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
 .dashboard-hero {
   display: flex;
   flex-wrap: wrap;
@@ -1539,6 +1661,7 @@ body {
   color: var(--primary-contrast);
   cursor: pointer;
   box-shadow: var(--shadow-sm);
+  text-decoration: none;
   transition:
     background-color var(--transition),
     transform var(--transition);
@@ -1606,9 +1729,21 @@ body {
   white-space: nowrap;
 }
 
-.dashboard-hero__logout {
+.dashboard-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.dashboard-hero__action {
   flex: 0 0 auto;
   margin-left: auto;
+}
+
+/* К полю «Фото профиля» можно перейти по ссылке settings.html#avatar из кабинета */
+.settings .field[id] {
+  scroll-margin-top: calc(var(--header-h) + 1.25rem);
 }
 
 /* Статистика активности */
@@ -2111,10 +2246,19 @@ body {
 }
 
 @media (max-width: 560px) {
-  .dashboard-hero__logout,
+  .dashboard-hero__actions {
+    width: 100%;
+  }
+
+  .dashboard-hero__actions .btn,
+  .dashboard-hero__action,
   .dash-form .btn,
   .form-stack > .btn {
     width: 100%;
+    align-self: stretch;
+  }
+
+  .account-tabs {
     align-self: stretch;
   }
 

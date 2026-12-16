@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — DevSite</title>
-  <meta name="description" content="Личный кабинет DevSite: профиль с фото, статистика активности, смена пароля (демо) и сохранённые проекты команды.">
+  <meta name="description" content="Личный кабинет DevSite: профиль с фото, статистика активности и сохранённые проекты команды. Настройки профиля — на отдельной вкладке.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#4f46e5">
   <link rel="canonical" href="https://piglitzy.github.io/WebLab_DevSite/dashboard.html">
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="DevSite">
   <meta property="og:title" content="Личный кабинет — DevSite">
-  <meta property="og:description" content="Редактирование имени, смена пароля и сохранённые проекты в демо-кабинете DevSite.">
+  <meta property="og:description" content="Статистика активности, сохранённые проекты и настройки профиля в демо-кабинете DevSite.">
   <meta property="og:url" content="https://piglitzy.github.io/WebLab_DevSite/dashboard.html">
   <meta property="og:image" content="https://piglitzy.github.io/WebLab_DevSite/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -23,7 +23,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Личный кабинет — DevSite">
-  <meta name="twitter:description" content="Редактирование имени, смена пароля и сохранённые проекты в демо-кабинете DevSite.">
+  <meta name="twitter:description" content="Статистика активности, сохранённые проекты и настройки профиля в демо-кабинете DevSite.">
   <meta name="twitter:image" content="https://piglitzy.github.io/WebLab_DevSite/og-image.png">
   <meta name="twitter:image:alt" content="DevSite — команда разработки: профили участников, проекты и отзывы">
 
@@ -64,10 +64,10 @@
             <a href="register.html" class="btn btn--primary">Регистрация</a>
           </div>
           <div class="header__auth" data-auth="user" hidden>
-            <span class="header__user">
+            <a class="header__user" href="dashboard.html">
               <span class="header__user-avatar" aria-hidden="true" data-user-avatar>?</span>
               <span class="header__user-name" data-user-name></span>
-            </span>
+            </a>
             <button type="button" class="btn btn--outline" data-logout>Выйти</button>
           </div>
         </div>
@@ -103,7 +103,7 @@
       <div class="auth-card dashboard-guest__card">
         <p class="auth-card__eyebrow">Личный кабинет</p>
         <h1 class="auth-card__title" id="guest-title">Вы пока не вошли</h1>
-        <p class="auth-card__subtitle">Войдите в демо-аккаунт или зарегистрируйтесь — здесь появятся профиль, смена пароля и сохранённые проекты.</p>
+        <p class="auth-card__subtitle">Войдите в демо-аккаунт или зарегистрируйтесь — здесь появятся профиль, статистика активности и сохранённые проекты.</p>
         <div class="dashboard-guest__actions">
           <a href="login.html" class="btn btn--primary">Войти</a>
           <a href="register.html" class="btn btn--outline">Регистрация</a>
@@ -114,15 +114,21 @@
 
     <!-- Кабинет вошедшего пользователя -->
     <section class="dashboard" data-dashboard="account" aria-labelledby="dashboard-title" hidden>
+      <!-- Вкладки кабинета: профиль и отдельные настройки -->
+      <nav class="account-tabs" aria-label="Разделы личного кабинета">
+        <a class="account-tabs__link" href="dashboard.html" aria-current="page">Профиль</a>
+        <a class="account-tabs__link" href="settings.html">Настройки</a>
+      </nav>
+
       <article class="dashboard-hero">
         <div class="dashboard-hero__media">
           <div class="dashboard-hero__avatar" aria-hidden="true" data-dashboard-avatar>?</div>
-          <button type="button" class="dashboard-hero__avatar-btn" data-avatar-pick aria-label="Загрузить фото профиля" title="Загрузить фото профиля">
+          <a class="dashboard-hero__avatar-btn" href="settings.html#avatar" aria-label="Изменить фото профиля в настройках" title="Изменить фото профиля">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
               <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
               <circle cx="12" cy="13" r="3.2"></circle>
             </svg>
-          </button>
+          </a>
         </div>
         <div class="dashboard-hero__info">
           <p class="dashboard-hero__eyebrow">Личный кабинет</p>
@@ -132,7 +138,10 @@
             <span class="dashboard-hero__badge">Демо-аккаунт</span>
           </p>
         </div>
-        <button type="button" class="btn btn--outline dashboard-hero__logout" data-dashboard-logout>Выйти из аккаунта</button>
+        <div class="dashboard-hero__actions">
+          <a class="btn btn--primary" href="settings.html">Настройки профиля</a>
+          <button type="button" class="btn btn--outline" data-dashboard-logout>Выйти из аккаунта</button>
+        </div>
       </article>
 
       <!-- Статистика активности: считается по данным этого браузера -->
@@ -164,122 +173,6 @@
           </li>
         </ul>
       </section>
-
-      <div class="dashboard-grid">
-        <!-- Редактирование имени -->
-        <section class="dashboard-card" aria-labelledby="profile-edit-title">
-          <h2 class="dashboard-card__title" id="profile-edit-title">Профиль</h2>
-          <p class="dashboard-card__lead">Имя показывается в шапке сайта и в приветствии. Изменения сохраняются в этом браузере.</p>
-
-          <form class="dash-form" id="profile-form" data-profile-form method="post" action="dashboard.html">
-            <div class="field">
-              <label class="field__label" for="profile-name">Имя</label>
-              <div class="field__control">
-                <input class="field__input" id="profile-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="60" required aria-describedby="profile-name-error">
-              </div>
-              <p class="field__error" id="profile-name-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field">
-              <span class="field__label">Email</span>
-              <p class="profile-email" data-dashboard-email>—</p>
-              <p class="field__hint">Email менять нельзя — это демо-аккаунт.</p>
-            </div>
-
-            <div class="field">
-              <span class="field__label">Фото профиля</span>
-              <input class="visually-hidden" id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-label="Выбрать фото профиля" data-avatar-input>
-              <div class="avatar-actions">
-                <button type="button" class="btn btn--outline btn--back" data-avatar-pick>Загрузить фото</button>
-                <button type="button" class="btn btn--text btn--back" data-avatar-remove hidden>Удалить фото</button>
-              </div>
-              <p class="field__hint">JPG, PNG или WebP до 5 МБ. Фото обрезается до квадрата 192×192 и хранится только в этом браузере.</p>
-              <p class="auth-form__status" role="status" aria-live="polite" data-avatar-status></p>
-            </div>
-
-            <button type="submit" class="btn btn--primary">Сохранить имя</button>
-            <p class="auth-form__status" role="status" aria-live="polite" data-profile-status></p>
-          </form>
-        </section>
-
-        <!-- Смена пароля: только демонстрация валидации -->
-        <section class="dashboard-card" aria-labelledby="password-title">
-          <h2 class="dashboard-card__title" id="password-title">Смена пароля <span class="dashboard-card__badge">демо</span></h2>
-          <p class="dashboard-card__lead">Пароль нигде не сохраняется: форма проверяет поля и показывает, как это работало бы с сервером.</p>
-
-          <form class="dash-form" id="password-form" data-password-form method="post" action="dashboard.html">
-            <div class="field">
-              <label class="field__label" for="password-current">Текущий пароль</label>
-              <div class="field__control">
-                <input class="field__input field__input--password" id="password-current" name="current-password" type="password" autocomplete="current-password" placeholder="Текущий пароль" minlength="8" required aria-describedby="password-current-error">
-                <button type="button" class="field__toggle" aria-label="Показать пароль" aria-pressed="false" data-toggle-password>
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M3 3l18 18"></path>
-                    <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"></path>
-                    <path d="M6.7 6.7A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.6-1"></path>
-                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
-                  </svg>
-                </button>
-              </div>
-              <p class="field__error" id="password-current-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field">
-              <label class="field__label" for="password-new">Новый пароль</label>
-              <div class="field__control">
-                <input class="field__input field__input--password" id="password-new" name="new-password" type="password" autocomplete="new-password" placeholder="Придумайте новый пароль" minlength="8" required aria-describedby="password-new-hint password-new-error">
-                <button type="button" class="field__toggle" aria-label="Показать пароль" aria-pressed="false" data-toggle-password>
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M3 3l18 18"></path>
-                    <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"></path>
-                    <path d="M6.7 6.7A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.6-1"></path>
-                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
-                  </svg>
-                </button>
-              </div>
-              <div class="strength" data-strength data-score="0" aria-hidden="true">
-                <span class="strength__bar"></span>
-                <span class="strength__bar"></span>
-                <span class="strength__bar"></span>
-                <span class="strength__bar"></span>
-              </div>
-              <p class="field__hint" id="password-new-hint" data-strength-label>Минимум 8 символов, буквы и цифры</p>
-              <p class="field__error" id="password-new-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field">
-              <label class="field__label" for="password-confirm">Повторите новый пароль</label>
-              <div class="field__control">
-                <input class="field__input field__input--password" id="password-confirm" name="confirm-password" type="password" autocomplete="new-password" placeholder="Ещё раз" minlength="8" required aria-describedby="password-confirm-error">
-                <button type="button" class="field__toggle" aria-label="Показать пароль" aria-pressed="false" data-toggle-password>
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
-                    <path d="M3 3l18 18"></path>
-                    <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3"></path>
-                    <path d="M6.7 6.7A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.6-1"></path>
-                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
-                  </svg>
-                </button>
-              </div>
-              <p class="field__error" id="password-confirm-error" aria-live="polite"></p>
-            </div>
-
-            <button type="submit" class="btn btn--primary">Обновить пароль</button>
-            <p class="auth-form__status" role="status" aria-live="polite" data-password-status></p>
-          </form>
-        </section>
-      </div>
 
       <!-- Сохранённые проекты: список хранится в localStorage для каждого email -->
       <section class="dashboard-card dashboard-saved" aria-labelledby="saved-title">

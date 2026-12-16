@@ -150,12 +150,19 @@ test.describe("Вход, регистрация и личный кабинет",
     expect(errors).toEqual([]);
   });
 
-  test("кабинет: редактирование имени, демо-смена пароля, проекты и выход", async ({ page }) => {
+  test("кабинет: настройки профиля отдельно, демо-смена пароля, проекты и выход", async ({ page }) => {
     const errors = trackErrors(page);
     await registerViaUi(page, { name: "Алекс Тестов", email: "alex.test@example.com" });
 
     await expect(page.locator("#dashboard-title")).toContainText("Алекс Тестов");
     await expect(page.locator(".dashboard-hero__avatar")).toHaveText("АТ");
+
+    // --- Настройки профиля — отдельная вкладка кабинета ---
+    await page.locator('.account-tabs__link[href="settings.html"]').click();
+    await expect(page).toHaveURL(/settings\.html$/);
+    await expect(page.locator("#settings-title")).toHaveText("Настройки профиля");
+    await expect(page.locator('.account-tabs__link[href="settings.html"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('.account-tabs__link[href="dashboard.html"]')).not.toHaveAttribute("aria-current", "page");
 
     // --- Профиль: редактирование имени ---
     const profileForm = page.locator("#profile-form");
@@ -173,8 +180,7 @@ test.describe("Вход, регистрация и личный кабинет",
     await expect(profileStatus).toContainText("Имя сохранено");
     await expect(page.locator("header [data-user-name]")).toHaveText("Мария Новая");
     await expect(page.locator("header [data-user-avatar]")).toHaveText("МН");
-    await expect(page.locator("#dashboard-title")).toContainText("Мария Новая");
-    await expect(page.locator(".dashboard-hero__avatar")).toHaveText("МН");
+    await expect(page.locator(".dashboard-hero__email [data-dashboard-name]")).toHaveText("Мария Новая");
 
     const profileStorage = await page.evaluate(() => ({
       user: JSON.parse(localStorage.getItem("devsite-user")),
@@ -214,6 +220,14 @@ test.describe("Вход, регистрация и личный кабинет",
     const afterPassword = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
     expect(afterPassword).not.toContain("OldPass123");
     expect(afterPassword).not.toContain("NewPass456");
+
+    // --- Из настроек можно вернуться в профиль по вкладке ---
+    await page.locator('.account-tabs__link[href="dashboard.html"]').click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
+    await expect(page.locator('.account-tabs__link[href="dashboard.html"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#dashboard-title")).toContainText("Мария Новая");
+    await expect(page.locator(".dashboard-hero__avatar")).toHaveText("МН");
 
     // --- Сохранённые проекты ---
     const count = page.locator("[data-saved-count]");
@@ -303,5 +317,48 @@ test.describe("Вход, регистрация и личный кабинет",
     await expect(page.locator("header [data-auth='guest']")).toBeHidden();
     await expect(page.locator("header [data-user-name]")).toHaveText("Demo User");
     await expect(page.locator("header [data-user-avatar]")).toHaveText("DU");
+  });
+
+  test("из шапки можно вернуться в кабинет, а из настроек — в профиль", async ({ page }) => {
+    const errors = trackErrors(page);
+    await registerViaUi(page, { name: "Навигация Тест", email: "nav.test@example.com" });
+
+    // Чип пользователя в шапке ведёт в личный кабинет с любой страницы
+    await page.goto("/index.html");
+    const chip = page.locator("header a.header__user");
+    await expect(chip).toHaveAttribute("href", "dashboard.html");
+    await expect(chip).toHaveAttribute("aria-label", /Навигация Тест/);
+    await chip.click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
+    await expect(page.locator("#dashboard-title")).toContainText("Навигация Тест");
+
+    // Из профиля — в настройки по вкладке
+    await page.locator('.account-tabs__link[href="settings.html"]').click();
+    await expect(page).toHaveURL(/settings\.html$/);
+    await expect(page.locator("#settings-title")).toHaveText("Настройки профиля");
+    await expect(page.locator("#profile-name")).toHaveValue("Навигация Тест");
+
+    // Из настроек — обратно в профиль: по вкладке и по кнопке «Вернуться в профиль»
+    await page.locator('.account-tabs__link[href="dashboard.html"]').click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
+    await page.locator('.account-tabs__link[href="settings.html"]').click();
+    await page.locator(".dashboard-hero__action").click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator("#dashboard-title")).toContainText("Навигация Тест");
+
+    // Камера на аватаре в профиле ведёт прямо к полю загрузки фото в настройках
+    await page.locator(".dashboard-hero__avatar-btn").click();
+    await expect(page).toHaveURL(/settings\.html#avatar$/);
+    await expect(page.locator("#avatar")).toBeVisible();
+
+    // Гость в настройках видит приглашение войти
+    await page.locator("header [data-logout]").click();
+    await expect(page.locator('[data-dashboard="guest"]')).toBeVisible();
+    await expect(page.locator('[data-dashboard="guest"] h1')).toHaveText("Вы пока не вошли");
+    await expect(page.locator('[data-dashboard="guest"] a[href="login.html"]')).toBeVisible();
+
+    expect(errors).toEqual([]);
   });
 });

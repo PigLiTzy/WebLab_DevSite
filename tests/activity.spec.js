@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors, registerViaUi } from "./helpers.js";
 
-// Крошечный PNG 1×1 — проверяем, что кабинет сам обрежет и сожмёт его в квадрат 192×192
+// Крошечный PNG 1×1 — проверяем, что настройки сами обрежут и сожмут его в квадрат 192×192
 const PNG_1X1 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
@@ -10,8 +10,19 @@ test.describe("Кабинет: фото профиля и статистика �
     const errors = trackErrors(page);
     await registerViaUi(page, { name: "Иван Фото", email: "photo.test@example.com" });
 
-    const heroAvatar = page.locator(".dashboard-hero__avatar");
     const headerAvatar = page.locator("header [data-user-avatar]");
+
+    // В профиле-обзоре аватар только показывается, а редактирование — на вкладке «Настройки»
+    await expect(page.locator(".dashboard-hero__avatar")).toHaveText("ИФ");
+    await expect(page.locator(".dashboard-hero__avatar")).not.toHaveClass(/is-photo/);
+    await expect(page.locator("#profile-form")).toHaveCount(0);
+    await expect(page.locator(".dashboard-hero__avatar-btn")).toHaveAttribute("href", "settings.html#avatar");
+
+    await page.locator('.account-tabs__link[href="settings.html"]').click();
+    await expect(page).toHaveURL(/settings\.html$/);
+    await expect(page.locator("#settings-title")).toHaveText("Настройки профиля");
+
+    const heroAvatar = page.locator(".dashboard-hero__avatar");
     const removeBtn = page.locator("[data-avatar-remove]");
     const status = page.locator("[data-avatar-status]");
 
@@ -42,13 +53,17 @@ test.describe("Кабинет: фото профиля и статистика �
     const dump = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
     expect(dump).not.toContain("DemoPass123");
 
-    // Фото остаётся после перезагрузки и показывается в шапке на других страницах
+    // Фото остаётся после перезагрузки, показывается в профиле и в шапке на других страницах
     await page.reload();
     await expect(page.locator(".dashboard-hero__avatar")).toHaveClass(/is-photo/);
+    await page.locator('.account-tabs__link[href="dashboard.html"]').click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator(".dashboard-hero__avatar")).toHaveClass(/is-photo/);
+    await expect(headerAvatar).toHaveClass(/is-photo/);
     await page.goto("/index.html");
     await expect(page.locator("header [data-user-avatar]")).toHaveClass(/is-photo/);
     await expect(page.locator("header [data-user-name]")).toHaveText("Иван Фото");
-    await page.goto("/dashboard.html");
+    await page.goto("/settings.html");
     await expect(page.locator(".dashboard-hero__avatar")).toHaveClass(/is-photo/);
 
     // Неподходящий тип файла — понятная ошибка, фото не меняется
@@ -70,12 +85,18 @@ test.describe("Кабинет: фото профиля и статистика �
     await expect(page.locator("[data-avatar-remove]")).toBeHidden();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-avatars")))).toEqual({});
 
-    // Кнопка-камера на аватаре открывает выбор файла
+    // Кнопка-камера на аватаре в настройках открывает выбор файла
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"),
-      page.locator(".dashboard-hero__avatar-btn").click()
+      page.locator(".settings .dashboard-hero__avatar-btn").click()
     ]);
     expect(chooser.isMultiple()).toBe(false);
+
+    // В профиле-обзоре после удаления снова инициалы
+    await page.locator('.account-tabs__link[href="dashboard.html"]').click();
+    await expect(page).toHaveURL(/dashboard\.html$/);
+    await expect(page.locator(".dashboard-hero__avatar")).toHaveText("ИФ");
+    await expect(page.locator(".dashboard-hero__avatar")).not.toHaveClass(/is-photo/);
 
     expect(errors).toEqual([]);
   });

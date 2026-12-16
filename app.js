@@ -333,7 +333,14 @@
       }
     }
 
-    if (userChip) userChip.title = user ? user.name : "";
+    if (userChip) {
+      userChip.title = user ? "Открыть личный кабинет" : "";
+      if (user) {
+        userChip.setAttribute("aria-label", `${user.name} — открыть личный кабинет`);
+      } else {
+        userChip.removeAttribute("aria-label");
+      }
+    }
   }
 
   const emitAuthChange = () => {
@@ -378,6 +385,98 @@
     const user = getUser();
     if (user) touchActivity(user.email, "visit");
   })();
+
+  /* ---------- Возврат к последнему просмотренному профилю команды ----------
+     На странице участника запоминаем, чей профиль открыт. На главной, если
+     пользователь перешёл в другой раздел, показываем плавающую ссылку
+     «К профилю» — она возвращает к просмотренному профилю одним кликом. */
+  const TEAM_PROFILES = {
+    alex: "Алекс Джонсон",
+    maria: "Мария Сидорова",
+    ivan: "Иван Петров",
+    dmitry: "Дмитрий Козлов",
+    elena: "Елена Смирнова",
+    oleg: "Олег Кузнецов"
+  };
+  const LAST_PROFILE_KEY = "devsite-last-profile";
+
+  const getProfileSlug = () => {
+    const match = window.location.pathname.match(/(?:^|\/)profile-([a-z0-9-]+)\.html$/i);
+    const slug = match ? match[1].toLowerCase() : "";
+    return Object.prototype.hasOwnProperty.call(TEAM_PROFILES, slug) ? slug : "";
+  };
+
+  const currentProfileSlug = getProfileSlug();
+
+  if (currentProfileSlug) {
+    writeRaw("local", LAST_PROFILE_KEY, JSON.stringify({ slug: currentProfileSlug }));
+  }
+
+  const readLastProfile = () => {
+    const raw = readRaw("local", LAST_PROFILE_KEY);
+    if (!raw) return "";
+
+    try {
+      const parsed = JSON.parse(raw);
+      const slug = parsed && typeof parsed.slug === "string" ? parsed.slug.toLowerCase() : "";
+      return Object.prototype.hasOwnProperty.call(TEAM_PROFILES, slug) ? slug : "";
+    } catch (error) {
+      return "";
+    }
+  };
+
+  let profileReturn = null;
+
+  const updateProfileReturn = () => {
+    // Ссылка нужна только на главной, где есть разделы-вкладки
+    if (!document.getElementById("team")) return;
+
+    const slug = readLastProfile();
+    if (!slug || slug === currentProfileSlug) {
+      if (profileReturn) profileReturn.hidden = true;
+      return;
+    }
+
+    if (!profileReturn) {
+      profileReturn = document.createElement("a");
+      profileReturn.className = "profile-return";
+      profileReturn.dataset.profileReturn = "";
+
+      const arrow = document.createElement("span");
+      arrow.className = "profile-return__arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "←";
+
+      const label = document.createElement("span");
+      label.className = "profile-return__label";
+      label.textContent = "К профилю:";
+
+      const name = document.createElement("span");
+      name.className = "profile-return__name";
+      name.dataset.profileReturnName = "";
+
+      profileReturn.append(arrow, label, name);
+      document.body.appendChild(profileReturn);
+    }
+
+    const name = TEAM_PROFILES[slug];
+    profileReturn.href = `profile-${slug}.html`;
+    profileReturn.setAttribute("aria-label", `Вернуться к профилю: ${name}`);
+    const nameEl = profileReturn.querySelector("[data-profile-return-name]");
+    if (nameEl) nameEl.textContent = name;
+    profileReturn.hidden = false;
+  };
+
+  updateProfileReturn();
+
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === LAST_PROFILE_KEY) updateProfileReturn();
+  });
+
+  // При возврате на главную из кэша браузера ссылка тоже должна обновиться
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) updateProfileReturn();
+  });
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", clearUser);

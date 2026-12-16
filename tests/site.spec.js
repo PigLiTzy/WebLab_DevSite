@@ -8,6 +8,7 @@ const PAGES = [
   "login.html",
   "register.html",
   "dashboard.html",
+  "settings.html",
   "profile-alex.html",
   "profile-maria.html",
   "profile-ivan.html",
@@ -57,6 +58,7 @@ test.describe("Страницы и SEO", () => {
     expect(robotsText).toContain("User-agent: *");
     expect(robotsText).toContain("Allow: /");
     expect(robotsText).toContain("Disallow: /dashboard.html");
+    expect(robotsText).toContain("Disallow: /settings.html");
     expect(robotsText).toContain(`Sitemap: ${SITE}sitemap.xml`);
 
     const sitemap = await request.get("/sitemap.xml");
@@ -77,6 +79,7 @@ test.describe("Страницы и SEO", () => {
     ]);
     expect(new Set(locs).size).toBe(locs.length);
     expect(sitemapText).not.toContain("dashboard.html");
+    expect(sitemapText).not.toContain("settings.html");
     expect(sitemapText).not.toContain("404.html");
     expect(sitemapText).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 
@@ -165,7 +168,8 @@ test.describe("Страницы и SEO", () => {
     const expected = {
       "login.html": `${SITE}login.html`,
       "register.html": `${SITE}register.html`,
-      "dashboard.html": `${SITE}dashboard.html`
+      "dashboard.html": `${SITE}dashboard.html`,
+      "settings.html": `${SITE}settings.html`
     };
 
     for (const [file, url] of Object.entries(expected)) {
@@ -179,10 +183,12 @@ test.describe("Страницы и SEO", () => {
       await expect(page.locator('meta[name="twitter:card"]'), file).toHaveAttribute("content", "summary_large_image");
     }
 
-    // Личный кабинет закрыт от индексации и не попадает в sitemap
-    await page.goto("/dashboard.html");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-    expect(await page.locator('script[type="application/ld+json"]').count()).toBe(0);
+    // Кабинет и настройки профиля закрыты от индексации и не попадают в sitemap
+    for (const file of ["dashboard.html", "settings.html"]) {
+      await page.goto(`/${file}`);
+      await expect(page.locator('meta[name="robots"]'), file).toHaveAttribute("content", "noindex");
+      expect(await page.locator('script[type="application/ld+json"]').count(), file).toBe(0);
+    }
   });
 
   test("внутренние ссылки ведут на существующие файлы", async ({ page, request }) => {

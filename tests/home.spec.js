@@ -320,4 +320,50 @@ test.describe("Главная страница", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(panel).toBeHidden();
   });
+
+  test("возврат к просмотренному профилю после перехода в другой раздел", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/index.html");
+
+    // Пока профиль не открывали, ссылки «К профилю» нет
+    await expect(page.locator("[data-profile-return]")).toHaveCount(0);
+
+    // Открываем профиль Елены с главной
+    await page.locator('.profile-card:has-text("Елена Смирнова") a').click();
+    await expect(page).toHaveURL(/profile-elena\.html$/);
+    await expect(page.locator("h1")).toHaveText("Елена Смирнова");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-last-profile")))).toEqual({
+      slug: "elena"
+    });
+
+    // Уходим в другой раздел главной — «Проекты»
+    await page.locator('.nav-menu__link[href="index.html#projects"]').click();
+    await expect(page).toHaveURL(/index\.html#projects$/);
+    await expect(page.locator("#projects")).toBeVisible();
+
+    // Внизу слева появляется ссылка «К профилю» с именем участника
+    const back = page.locator("[data-profile-return]");
+    await expect(back).toBeVisible();
+    await expect(back).toContainText("К профилю:");
+    await expect(back).toContainText("Елена Смирнова");
+    await expect(back).toHaveAttribute("href", "profile-elena.html");
+    await expect(back).toHaveAttribute("aria-label", "Вернуться к профилю: Елена Смирнова");
+
+    // Клик возвращает на страницу профиля
+    await back.click();
+    await expect(page).toHaveURL(/profile-elena\.html$/);
+    await expect(page.locator("h1")).toHaveText("Елена Смирнова");
+
+    // На самом профиле плавающая ссылка не показывается
+    await expect(page.locator("[data-profile-return]")).toHaveCount(0);
+
+    // Если открыть профиль другого участника, запомнится последний
+    await page.goto("/profile-oleg.html");
+    await page.goto("/index.html");
+    const olegBack = page.locator("[data-profile-return]");
+    await expect(olegBack).toContainText("Олег Кузнецов");
+    await expect(olegBack).toHaveAttribute("href", "profile-oleg.html");
+
+    expect(errors).toEqual([]);
+  });
 });
