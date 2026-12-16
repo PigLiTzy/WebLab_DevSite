@@ -9,8 +9,8 @@ test.describe("Главная страница", () => {
 
     await expect(page).toHaveTitle(/DevSite/);
     await expect(page.locator("h1")).toHaveText("Наша команда");
-    await expect(page.locator(".profile-card:visible")).toHaveCount(3);
-    await expect(page.locator("[data-team-count]")).toHaveText("Показано участников: 3 из 3");
+    await expect(page.locator(".profile-card:visible")).toHaveCount(6);
+    await expect(page.locator("[data-team-count]")).toHaveText("Показано участников: 6 из 6");
     expect(errors).toEqual([]);
   });
 
@@ -27,11 +27,22 @@ test.describe("Главная страница", () => {
     await expect(page.locator('[data-team-role="qa"]')).toHaveAttribute("aria-pressed", "true");
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText("Иван Петров");
-    await expect(count).toHaveText("Показано участников: 1 из 3");
+    await expect(count).toHaveText("Показано участников: 1 из 6");
+
+    // Новые роли: бэкенд, DevOps и проект-менеджер
+    await page.locator('[data-team-role="backend"]').click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Дмитрий Козлов");
+    await page.locator('[data-team-role="devops"]').click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Елена Смирнова");
+    await page.locator('[data-team-role="pm"]').click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("Олег Кузнецов");
 
     // Поиск по навыку (data-skills) в нижнем регистре
     await page.locator('[data-team-role="all"]').click();
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(6);
     await search.fill("playwright");
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText("Иван Петров");
@@ -55,11 +66,11 @@ test.describe("Главная страница", () => {
 
     // Сброс фильтров
     await page.locator("[data-team-reset]").click();
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(6);
     await expect(empty).toBeHidden();
     await expect(search).toHaveValue("");
     await expect(page.locator('[data-team-role="all"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(count).toHaveText("Показано участников: 3 из 3");
+    await expect(count).toHaveText("Показано участников: 6 из 6");
   });
 
   test("форма отзыва: валидация, публикация и сохранение в localStorage", async ({ page }) => {

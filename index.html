@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DevSite — команда разработки</title>
-  <meta name="description" content="DevSite — команда дизайнеров, фронтенд- и QA-инженеров: профили участников, избранные проекты и контакты.">
+  <meta name="description" content="DevSite — команда дизайнеров, фронтенд-, бэкенд-, DevOps- и QA-инженеров: профили участников, избранные проекты и контакты.">
   <meta name="theme-color" content="#4f46e5">
   <link rel="canonical" href="https://piglitzy.github.io/WebLab_DevSite/">
 
@@ -41,7 +41,7 @@
       "name": "DevSite",
       "url": "https://piglitzy.github.io/WebLab_DevSite/",
       "logo": "https://piglitzy.github.io/WebLab_DevSite/favicon.svg",
-      "description": "Учебная команда дизайнеров, фронтенд- и QA-инженеров: профили участников, избранные проекты и отзывы.",
+      "description": "Учебная команда дизайнеров, фронтенд-, бэкенд-, DevOps- и QA-инженеров: профили участников, избранные проекты и отзывы.",
       "email": "hello@devsite.example",
       "sameAs": [
         "https://github.com/PigLiTzy/WebLab_DevSite"
@@ -201,10 +201,13 @@
           <button type="button" class="chip" data-team-role="all" aria-pressed="true">Все</button>
           <button type="button" class="chip" data-team-role="designer" aria-pressed="false">Product Designer</button>
           <button type="button" class="chip" data-team-role="frontend" aria-pressed="false">Frontend Engineer</button>
+          <button type="button" class="chip" data-team-role="backend" aria-pressed="false">Backend Engineer</button>
           <button type="button" class="chip" data-team-role="qa" aria-pressed="false">QA Engineer</button>
+          <button type="button" class="chip" data-team-role="devops" aria-pressed="false">DevOps Engineer</button>
+          <button type="button" class="chip" data-team-role="pm" aria-pressed="false">Project Manager</button>
         </div>
       </div>
-      <p class="team-results" role="status" aria-live="polite" data-team-count>Показано участников: 3 из 3</p>
+      <p class="team-results" role="status" aria-live="polite" data-team-count>Показано участников: 6 из 6</p>
 
       <div class="card-grid" id="team-grid" data-team-grid>
 
@@ -259,6 +262,60 @@
             </p>
             <footer class="profile-card__footer">
               <a href="profile-ivan.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+        <article class="profile-card" data-role="backend" data-skills="Python Django PostgreSQL REST API Docker Redis GraphQL бэкенд базы данных">
+          <div class="profile-card__avatar-wrapper" data-accent="sky">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">ДК</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Дмитрий Козлов</h2>
+              <p class="profile-card__role">Backend Engineer</p>
+            </header>
+            <p class="profile-card__bio">
+              Проектирует надёжные API и серверную логику. Верит, что хороший бэкенд — тот, о котором не приходится думать.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-dmitry.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+        <article class="profile-card" data-role="devops" data-skills="Docker Kubernetes CI/CD GitHub Actions Linux Terraform мониторинг Nginx деплой инфраструктура">
+          <div class="profile-card__avatar-wrapper" data-accent="rose">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">ЕС</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Елена Смирнова</h2>
+              <p class="profile-card__role">DevOps Engineer</p>
+            </header>
+            <p class="profile-card__bio">
+              Автоматизирует сборку, тесты и деплой. Считает, что ручной деплой — это баг процесса.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-elena.html" class="btn btn--outline">Профиль</a>
+            </footer>
+          </div>
+        </article>
+
+        <article class="profile-card" data-role="pm" data-skills="Scrum Kanban Jira планирование аналитика требований коммуникация управление проектами">
+          <div class="profile-card__avatar-wrapper" data-accent="violet">
+            <div class="profile-card__avatar-placeholder" aria-hidden="true">ОК</div>
+          </div>
+          <div class="profile-card__content">
+            <header class="profile-card__header">
+              <h2 class="profile-card__name">Олег Кузнецов</h2>
+              <p class="profile-card__role">Project Manager</p>
+            </header>
+            <p class="profile-card__bio">
+              Помогает команде договариваться о сроках и не терять фокус. Превращает хаос задач в понятный план.
+            </p>
+            <footer class="profile-card__footer">
+              <a href="profile-oleg.html" class="btn btn--outline">Профиль</a>
             </footer>
           </div>
         </article>

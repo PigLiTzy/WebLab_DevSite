@@ -81,6 +81,21 @@
   --accent-to: #d97706;
 }
 
+[data-accent="sky"] {
+  --accent-from: #38bdf8;
+  --accent-to: #0284c7;
+}
+
+[data-accent="rose"] {
+  --accent-from: #fb7185;
+  --accent-to: #e11d48;
+}
+
+[data-accent="violet"] {
+  --accent-from: #a78bfa;
+  --accent-to: #7c3aed;
+}
+
 /* ---------- 2. Сброс и базовая типографика ---------- */
 *,
 *::before,

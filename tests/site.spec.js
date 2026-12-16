@@ -11,12 +11,18 @@ const PAGES = [
   "profile-alex.html",
   "profile-maria.html",
   "profile-ivan.html",
+  "profile-dmitry.html",
+  "profile-elena.html",
+  "profile-oleg.html",
   "404.html"
 ];
 const PROFILE_PAGES = [
   ["profile-alex.html", "Алекс Джонсон", "Product Designer"],
   ["profile-maria.html", "Мария Сидорова", "Frontend Engineer"],
-  ["profile-ivan.html", "Иван Петров", "QA Engineer"]
+  ["profile-ivan.html", "Иван Петров", "QA Engineer"],
+  ["profile-dmitry.html", "Дмитрий Козлов", "Backend Engineer"],
+  ["profile-elena.html", "Елена Смирнова", "DevOps Engineer"],
+  ["profile-oleg.html", "Олег Кузнецов", "Project Manager"]
 ];
 
 test.describe("Страницы и SEO", () => {
@@ -64,7 +70,10 @@ test.describe("Страницы и SEO", () => {
       `${SITE}register.html`,
       `${SITE}profile-alex.html`,
       `${SITE}profile-maria.html`,
-      `${SITE}profile-ivan.html`
+      `${SITE}profile-ivan.html`,
+      `${SITE}profile-dmitry.html`,
+      `${SITE}profile-elena.html`,
+      `${SITE}profile-oleg.html`
     ]);
     expect(new Set(locs).size).toBe(locs.length);
     expect(sitemapText).not.toContain("dashboard.html");

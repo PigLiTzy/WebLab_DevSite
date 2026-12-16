@@ -15,6 +15,9 @@
 | `profile-alex.html` | Профиль Алекса Джонсона — Product Designer |
 | `profile-maria.html` | Профиль Марии Сидоровой — Frontend Engineer |
 | `profile-ivan.html` | Профиль Ивана Петрова — QA Engineer |
+| `profile-dmitry.html` | Профиль Дмитрия Козлова — Backend Engineer |
+| `profile-elena.html` | Профиль Елены Смирновой — DevOps Engineer |
+| `profile-oleg.html` | Профиль Олега Кузнецова — Project Manager |
 | `404.html` | Страница ошибки для GitHub Pages |
 
 ## Структура
