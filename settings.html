@@ -28,6 +28,8 @@
   <meta name="twitter:image:alt" content="DevSite — команда разработки: профили участников, проекты и отзывы">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <!-- Тема применяется до отрисовки, чтобы не было вспышки -->
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -257,6 +259,18 @@
           </form>
         </section>
       </div>
+
+      <!-- Экспорт данных и удаление аккаунта -->
+      <section class="dashboard-card dashboard-data" aria-labelledby="data-title">
+        <h2 class="dashboard-card__title" id="data-title">Данные и аккаунт</h2>
+        <p class="dashboard-card__lead">Всё хранится только в этом браузере. Можно скачать свои данные в JSON или полностью удалить аккаунт вместе с фото, активностью, сохранёнными проектами и отзывами.</p>
+
+        <div class="data-actions">
+          <button type="button" class="btn btn--outline" data-export-data>Скачать данные (JSON)</button>
+          <button type="button" class="btn btn--danger" data-delete-account>Удалить аккаунт</button>
+        </div>
+        <p class="auth-form__status" role="status" aria-live="polite" data-data-status></p>
+      </section>
     </section>
   </main>
 

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { trackErrors } from "./helpers.js";
+import { trackErrors, registerViaUi } from "./helpers.js";
 
 test.describe("Главная страница", () => {
   test("загружается без ошибок консоли и показывает команду", async ({ page }) => {
@@ -375,6 +375,176 @@ test.describe("Главная страница", () => {
     const olegBack = page.locator("[data-profile-return]");
     await expect(olegBack).toContainText("Олег Кузнецов");
     await expect(olegBack).toHaveAttribute("href", "profile-oleg.html");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("проекты: поиск, фильтр по направлению, подробности и сохранение в кабинет", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/index.html");
+
+    const cards = page.locator("#projects .project-item:visible");
+    const search = page.locator("[data-project-search]");
+    const count = page.locator("[data-projects-count]");
+    const empty = page.locator("[data-projects-empty]");
+
+    await expect(cards).toHaveCount(6);
+    await expect(count).toHaveText("Показано проектов: 6 из 6");
+
+    // Фильтр по направлению
+    await page.locator('[data-project-direction="backend"]').click();
+    await expect(page.locator('[data-project-direction="backend"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("API учебной платформы");
+    await expect(count).toHaveText("Показано проектов: 1 из 6");
+
+    await page.locator('[data-project-direction="qa"]').click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("E2E-автотесты портала");
+
+    // Поиск по технологии
+    await page.locator('[data-project-direction="all"]').click();
+    await search.fill("playwright");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText("E2E-автотесты портала");
+
+    // Ничего не найдено и сброс
+    await search.fill("react");
+    await page.locator('[data-project-direction="devops"]').click();
+    await expect(cards).toHaveCount(0);
+    await expect(empty).toBeVisible();
+    await expect(count).toHaveText("Ничего не найдено");
+
+    await page.locator("[data-projects-reset]").click();
+    await expect(cards).toHaveCount(6);
+    await expect(empty).toBeHidden();
+    await expect(search).toHaveValue("");
+    await expect(page.locator('[data-project-direction="all"]')).toHaveAttribute("aria-pressed", "true");
+
+    // Подробности проекта: участники со ссылками на профили
+    const devuiCard = page.locator('#projects .project-item[data-project="devui"]');
+    await expect(devuiCard.locator(".project-item__meta")).toBeHidden();
+    await devuiCard.locator(".project-item__more").click();
+    await expect(devuiCard.locator(".project-item__meta")).toBeVisible();
+    await expect(devuiCard.locator('.project-item__meta a[href="profile-alex.html"]')).toBeVisible();
+    await expect(devuiCard.locator('.project-item__meta a[href="profile-maria.html"]')).toBeVisible();
+
+    // Гость не может сохранить проект — видит ссылку на вход
+    const guestSave = page.locator('[data-save-project="devui"]');
+    await guestSave.click();
+    await expect(guestSave).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("[data-projects-status] a[href=\"login.html\"]")).toBeVisible();
+
+    // Авторизованный пользователь сохраняет проекты, они видны в кабинете
+    await registerViaUi(page, { name: "Проекты Тест", email: "projects.test@example.com" });
+    await page.goto("/index.html");
+    const saveDevui = page.locator('[data-save-project="devui"]');
+    const saveApi = page.locator('[data-save-project="api"]');
+    await saveDevui.click();
+    await expect(saveDevui).toHaveAttribute("aria-pressed", "true");
+    await expect(saveDevui.locator("[data-save-label]")).toHaveText("Сохранено");
+    await expect(page.locator("[data-projects-status]")).toContainText("сохранён");
+    await saveApi.click();
+    await expect(page.locator("[data-projects-status]")).toContainText("сохранён");
+
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-saved-projects")))).toEqual({
+      "projects.test@example.com": ["devui", "api"]
+    });
+
+    // При reload отметки остаются
+    await page.reload();
+    await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-save-project="api"]')).toHaveAttribute("aria-pressed", "true");
+
+    // Кабинет видит те же сохранения и умеет снимать отметку
+    await page.goto("/dashboard.html");
+    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 2 из 6");
+    await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-save-project="api"]')).toHaveAttribute("aria-pressed", "true");
+    await page.locator('[data-save-project="api"]').click();
+    await page.goto("/index.html");
+    await expect(page.locator('[data-save-project="api"]')).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "true");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("свои отзывы: редактирование, отмена и удаление", async ({ page }) => {
+    const errors = trackErrors(page);
+    await registerViaUi(page, { name: "Автор Отзывов", email: "review.own@example.com" });
+    await page.goto("/index.html");
+
+    const form = page.locator("[data-review-form]");
+    const status = form.locator("[data-review-status]");
+    const submit = form.locator("[data-review-submit]");
+    const cancel = form.locator("[data-review-cancel]");
+    const grid = page.locator("[data-reviews-grid]");
+    const startCount = await grid.locator(".review").count();
+
+    await expect(page.locator("#review-name")).toHaveValue("Автор Отзывов");
+    await page.locator('label[for="review-rating-5"]').click();
+    await page.locator("#review-text").fill("Первый вариант отзыва для проверки редактирования.");
+    await submit.click();
+    await expect(status).toContainText("Спасибо!");
+    await expect(grid.locator(".review")).toHaveCount(startCount + 1);
+
+    const ownCard = grid.locator(".review").first();
+    await expect(ownCard.locator(".review__role")).toHaveText("Ваш отзыв");
+    const editBtn = ownCard.locator("[data-review-edit]");
+    const deleteBtn = ownCard.locator("[data-review-delete]");
+    await expect(editBtn).toBeVisible();
+    await expect(deleteBtn).toBeVisible();
+
+    // Редактирование
+    await editBtn.click();
+    await expect(submit).toHaveText("Сохранить изменения");
+    await expect(cancel).toBeVisible();
+    await expect(page.locator("#review-text")).toHaveValue("Первый вариант отзыва для проверки редактирования.");
+    await page.locator('label[for="review-rating-4"]').click();
+    await page.locator("#review-text").fill("Обновлённый отзыв после редактирования — стало ещё лучше.");
+    await submit.click();
+    await expect(status).toContainText("Отзыв обновлён");
+    await expect(submit).toHaveText("Опубликовать отзыв");
+    await expect(cancel).toBeHidden();
+    await expect(grid.locator(".review")).toHaveCount(startCount + 1);
+    await expect(grid.locator(".review").first().locator(".review__text")).toHaveText(
+      "Обновлённый отзыв после редактирования — стало ещё лучше."
+    );
+    await expect(grid.locator(".review").first().locator(".review__rating")).toContainText("Оценка 4 из 5");
+    await expect(page.locator("#review-text")).toHaveValue("");
+
+    const afterEdit = await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-reviews")));
+    expect(afterEdit).toHaveLength(1);
+    expect(afterEdit[0]).toMatchObject({
+      name: "Автор Отзывов",
+      email: "review.own@example.com",
+      rating: 4,
+      text: "Обновлённый отзыв после редактирования — стало ещё лучше."
+    });
+
+    // Отмена редактирования
+    await grid.locator(".review").first().locator("[data-review-edit]").click();
+    await expect(cancel).toBeVisible();
+    await page.locator("#review-text").fill("Этот текст не должен сохраниться");
+    await cancel.click();
+    await expect(status).toContainText("Редактирование отменено");
+    await expect(submit).toHaveText("Опубликовать отзыв");
+    await expect(page.locator("#review-name")).toHaveValue("Автор Отзывов");
+    await expect(grid.locator(".review").first().locator(".review__text")).toHaveText(
+      "Обновлённый отзыв после редактирования — стало ещё лучше."
+    );
+
+    // Удаление с подтверждением
+    page.once("dialog", (dialog) => dialog.accept());
+    await grid.locator(".review").first().locator("[data-review-delete]").click();
+    await expect(status).toContainText("Отзыв удалён");
+    await expect(grid.locator(".review")).toHaveCount(startCount);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("devsite-reviews")))).toEqual([]);
+
+    // После перезагрузки удалённый отзыв не возвращается
+    await page.reload();
+    await expect(page.locator("[data-reviews-grid] .review")).toHaveCount(startCount);
+    await expect(page.locator("[data-review-edit]")).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });

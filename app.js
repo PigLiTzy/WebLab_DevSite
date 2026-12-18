@@ -156,7 +156,10 @@
 
     if (!saved) return false;
 
-    if (current.email) rememberName(current.email, name);
+    if (current.email) {
+      rememberName(current.email, name);
+      touchActivity(current.email, "profile", name);
+    }
     emitAuthChange();
     return true;
   };
@@ -195,10 +198,14 @@
      Фото — сжатый квадрат 192×192 в JPEG (data URL), не больше ~300 КБ. */
   const AVATARS_KEY = "devsite-avatars";
   const ACTIVITY_KEY = "devsite-activity";
+  const SAVED_KEY = "devsite-saved-projects";
+  const REVIEWS_KEY = "devsite-reviews";
   const MAX_AVATAR_LENGTH = 400000;
   const AVATAR_DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const MAX_ACTIVITY_DAYS = 400;
+  const MAX_ACTIVITY_EVENTS = 30;
+  const ACTIVITY_EVENTS = ["register", "login", "visit", "profile", "avatar", "save", "unsave", "review"];
 
   const ownerKey = (email) => String(email || "").trim().toLowerCase() || "local";
 
@@ -230,7 +237,10 @@
     const map = readLocalMap(AVATARS_KEY);
     map[ownerKey(email)] = dataUrl;
     const saved = writeLocalMap(AVATARS_KEY, map);
-    if (saved) renderAuth();
+    if (saved) {
+      touchActivity(email, "avatar", "Фото профиля обновлено");
+      renderAuth();
+    }
     return saved;
   };
 
@@ -241,7 +251,10 @@
 
     delete map[key];
     const saved = writeLocalMap(AVATARS_KEY, map);
-    if (saved) renderAuth();
+    if (saved) {
+      touchActivity(email, "avatar", "Фото профиля удалено");
+      renderAuth();
+    }
     return saved;
   };
 
@@ -249,6 +262,26 @@
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${date.getFullYear()}-${month}-${day}`;
+  };
+
+  const normalizeEvents = (value) => {
+    if (!Array.isArray(value)) return [];
+
+    return value
+      .filter(
+        (event) =>
+          event && typeof event === "object" && ACTIVITY_EVENTS.includes(event.type)
+      )
+      .map((event) => ({
+        type: event.type,
+        ts:
+          typeof event.ts === "string" && !Number.isNaN(Date.parse(event.ts))
+            ? new Date(event.ts).toISOString()
+            : "",
+        meta: typeof event.meta === "string" ? event.meta.trim().slice(0, 80) : ""
+      }))
+      .filter((event) => event.ts)
+      .slice(-MAX_ACTIVITY_EVENTS);
   };
 
   const normalizeActivity = (item) => {
@@ -260,7 +293,13 @@
       : [];
     const logins = Number.isFinite(Number(item.logins)) ? Math.max(0, Math.round(Number(item.logins))) : 0;
 
-    return { created: text(item.created), lastSeen: text(item.lastSeen), days, logins };
+    return {
+      created: text(item.created),
+      lastSeen: text(item.lastSeen),
+      days,
+      logins,
+      events: normalizeEvents(item.events)
+    };
   };
 
   const getActivity = (email) =>
@@ -268,25 +307,93 @@
       created: "",
       lastSeen: "",
       days: [],
-      logins: 0
+      logins: 0,
+      events: []
     };
 
-  const touchActivity = (email, event) => {
+  const touchActivity = (email, event, meta) => {
     if (!email) return;
 
+    const type = ACTIVITY_EVENTS.includes(event) ? event : "visit";
     const key = ownerKey(email);
     const map = readLocalMap(ACTIVITY_KEY);
-    const current = normalizeActivity(map[key]) || { created: "", lastSeen: "", days: [], logins: 0 };
+    const current =
+      normalizeActivity(map[key]) || { created: "", lastSeen: "", days: [], logins: 0, events: [] };
     const now = new Date();
     const today = dayKey(now);
+    const lastEvent = current.events[current.events.length - 1];
+    // Заход на сайт пишем в ленту не чаще одного раза в день, чтобы она не
+    // забивалась переходами между страницами
+    const duplicateVisit =
+      type === "visit" && lastEvent && lastEvent.type === "visit" && lastEvent.ts.slice(0, 10) === today;
 
-    if (!current.created || event === "register") current.created = now.toISOString();
-    if (event === "login" || event === "register") current.logins += 1;
+    if (!current.created || type === "register") current.created = now.toISOString();
+    if (type === "login" || type === "register") current.logins += 1;
     current.lastSeen = now.toISOString();
     if (!current.days.includes(today)) current.days = [...current.days, today].slice(-MAX_ACTIVITY_DAYS);
 
+    if (!duplicateVisit) {
+      current.events = [
+        ...current.events,
+        { type, ts: now.toISOString(), meta: typeof meta === "string" ? meta.trim().slice(0, 80) : "" }
+      ].slice(-MAX_ACTIVITY_EVENTS);
+    }
+
     map[key] = current;
     writeLocalMap(ACTIVITY_KEY, map);
+  };
+
+  /* ---------- Сохранённые проекты (общие для главной и кабинета) ---------- */
+  const getSavedProjects = (email) => {
+    const list = readLocalMap(SAVED_KEY)[ownerKey(email)];
+    return Array.isArray(list)
+      ? list.filter((id) => typeof id === "string" && id).slice(0, 100)
+      : [];
+  };
+
+  const setSavedProjects = (email, ids) => {
+    if (!email || !Array.isArray(ids)) return false;
+
+    const map = readLocalMap(SAVED_KEY);
+    map[ownerKey(email)] = [...new Set(ids.filter((id) => typeof id === "string" && id))].slice(0, 100);
+    return writeLocalMap(SAVED_KEY, map);
+  };
+
+  /* ---------- Полное удаление данных аккаунта из этого браузера ---------- */
+  const removeUserData = (email) => {
+    const key = ownerKey(email);
+    if (!email) return false;
+
+    [AVATARS_KEY, ACTIVITY_KEY, SAVED_KEY].forEach((storageKey) => {
+      const map = readLocalMap(storageKey);
+      if (key in map) {
+        delete map[key];
+        writeLocalMap(storageKey, map);
+      }
+    });
+
+    // Отзывы, привязанные к email, тоже удаляем
+    try {
+      const list = JSON.parse(readRaw("local", REVIEWS_KEY) || "[]");
+      if (Array.isArray(list)) {
+        const kept = list.filter(
+          (item) => !item || typeof item.email !== "string" || item.email.trim().toLowerCase() !== key
+        );
+        writeRaw("local", REVIEWS_KEY, JSON.stringify(kept));
+      }
+    } catch (error) {
+      // если хранилище недоступно, остальные данные всё равно пытаемся очистить
+    }
+
+    const users = getUsers();
+    if (key in users) {
+      delete users[key];
+      writeRaw("local", USERS_KEY, JSON.stringify(users));
+    }
+
+    const current = getUser();
+    if (current && ownerKey(current.email) === key) clearUser();
+    return true;
   };
 
   /* ---------- Надёжность пароля (общая для регистрации и кабинета) ---------- */
@@ -371,6 +478,10 @@
     setAvatar,
     removeAvatar,
     getActivity,
+    logActivity: (email, type, meta) => touchActivity(email, type, meta),
+    getSavedProjects,
+    setSavedProjects,
+    removeUserData,
     onChange(listener) {
       if (typeof listener !== "function") return () => {};
       authListeners.add(listener);
@@ -798,5 +909,16 @@
     );
 
     applyActive();
+  }
+
+  /* ---------- PWA: офлайн-режим и установка на телефон ----------
+     Регистрируем service worker только по http(s), чтобы file:// и тесты
+     без сервера не писали ошибок в консоль. */
+  if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        // без service worker сайт продолжает работать как обычно
+      });
+    });
   }
 })();

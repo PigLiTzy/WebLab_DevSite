@@ -1,6 +1,7 @@
-/* DevSite — форма «Оставить отзыв» на главной.
-   Отзыв сразу появляется в сетке и сохраняется в localStorage этого браузера
-   (без сервера). Текст выводится только через textContent — как обычный текст. */
+/* DevSite — отзывы на главной: форма «Оставить отзыв» и управление своими
+   отзывами (редактирование и удаление). Отзыв сразу появляется в сетке и
+   сохраняется в localStorage этого браузера (без сервера). Текст выводится
+   только через textContent — как обычный текст. */
 (() => {
   "use strict";
 
@@ -19,6 +20,8 @@
   const textInput = document.getElementById("review-text");
   const counter = form.querySelector("[data-review-counter]");
   const statusEl = form.querySelector("[data-review-status]");
+  const submitBtn = form.querySelector("[data-review-submit]");
+  const cancelBtn = form.querySelector("[data-review-cancel]");
   const radios = [...form.querySelectorAll('input[name="rating"]')];
   const nameError = document.getElementById("review-name-error");
   const ratingError = document.getElementById("review-rating-error");
@@ -27,6 +30,9 @@
   if (!nameInput || !textInput || !radios.length) return;
 
   form.noValidate = true;
+
+  const currentUser = () => (DS ? DS.getUser() : null);
+  const makeId = () => `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
   const setStatus = (message, kind) => {
     if (!statusEl) return;
@@ -62,6 +68,12 @@
   const getRating = () => {
     const checked = radios.find((radio) => radio.checked);
     return checked ? Number(checked.value) : 0;
+  };
+
+  const setRating = (value) => {
+    radios.forEach((radio) => {
+      radio.checked = Number(radio.value) === value;
+    });
   };
 
   const validateName = () => {
@@ -114,9 +126,24 @@
 
     if (!name || !text || !Number.isFinite(rating) || rating < 1 || rating > 5) return null;
 
-    // email авторизованного автора — чтобы кабинет мог посчитать его отзывы
+    // email авторизованного автора — чтобы кабинет считал отзывы, а автор мог их редактировать
     const email = typeof item.email === "string" ? item.email.trim().toLowerCase().slice(0, 120) : "";
-    return { name, text, rating: Math.round(rating), email };
+    const id = typeof item.id === "string" && /^[a-z0-9-]{6,40}$/i.test(item.id) ? item.id : "";
+    const createdAt =
+      typeof item.createdAt === "string" && !Number.isNaN(Date.parse(item.createdAt))
+        ? new Date(item.createdAt).toISOString()
+        : "";
+
+    return { id, createdAt, name, text, rating: Math.round(rating), email };
+  };
+
+  const writeReviews = (list) => {
+    try {
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(list));
+      return true;
+    } catch (error) {
+      return false;
+    }
   };
 
   const readReviews = () => {
@@ -127,18 +154,29 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
 
-      return parsed.map(sanitizeReview).filter(Boolean).slice(0, MAX_SAVED);
+      let changed = false;
+      const list = parsed
+        .map((item) => {
+          const review = sanitizeReview(item);
+          if (!review) return null;
+          if (!review.id) {
+            review.id = makeId();
+            changed = true;
+          }
+          if (!review.createdAt) {
+            review.createdAt = new Date().toISOString();
+            changed = true;
+          }
+          return review;
+        })
+        .filter(Boolean)
+        .slice(0, MAX_SAVED);
+
+      // Старым отзывам без id/даты дописываем их один раз, чтобы их можно было редактировать
+      if (changed) writeReviews(list);
+      return list;
     } catch (error) {
       return [];
-    }
-  };
-
-  const writeReviews = (list) => {
-    try {
-      localStorage.setItem(REVIEWS_KEY, JSON.stringify(list));
-      return true;
-    } catch (error) {
-      return false;
     }
   };
 
@@ -155,9 +193,16 @@
     );
   };
 
+  const isOwnReview = (review) => {
+    const user = currentUser();
+    if (!user || !user.email || !review || !review.email) return false;
+    return review.email.trim().toLowerCase() === user.email.trim().toLowerCase();
+  };
+
   const buildReviewCard = (review) => {
     const figure = document.createElement("figure");
     figure.className = "review review--new";
+    figure.dataset.reviewId = review.id;
 
     const ratingEl = document.createElement("p");
     ratingEl.className = "review__rating";
@@ -193,32 +238,134 @@
 
     const roleEl = document.createElement("span");
     roleEl.className = "review__role";
-    roleEl.textContent = "Участник сообщества";
+    roleEl.textContent = isOwnReview(review) ? "Ваш отзыв" : "Участник сообщества";
 
     meta.append(nameEl, roleEl);
     author.append(avatar, meta);
     figure.append(ratingEl, quote, author);
+
+    if (isOwnReview(review)) {
+      const actions = document.createElement("div");
+      actions.className = "review__actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "chip review__action";
+      editBtn.dataset.reviewEdit = review.id;
+      editBtn.textContent = "Изменить";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "chip review__action review__action--danger";
+      deleteBtn.dataset.reviewDelete = review.id;
+      deleteBtn.textContent = "Удалить";
+
+      actions.append(editBtn, deleteBtn);
+      figure.append(actions);
+    }
+
     return figure;
   };
 
-  // Сохранённые отзывы показываем первыми (новые — выше старых)
-  const savedReviews = readReviews();
-  if (savedReviews.length) {
+  /* ---------- Список сохранённых отзывов ---------- */
+  let savedReviews = readReviews();
+  let editingId = "";
+
+  const renderSavedReviews = () => {
+    grid.querySelectorAll("[data-saved-review]").forEach((node) => node.remove());
+
+    if (!savedReviews.length) return;
+
     const fragment = document.createDocumentFragment();
-    savedReviews.forEach((review) => fragment.appendChild(buildReviewCard(review)));
+    savedReviews.forEach((review) => {
+      const card = buildReviewCard(review);
+      card.dataset.savedReview = review.id;
+      fragment.appendChild(card);
+    });
+    // Сохранённые отзывы показываем первыми (новые — выше старых)
     grid.insertBefore(fragment, grid.firstChild);
-  }
+  };
+
+  renderSavedReviews();
 
   /* ---------- Предзаполнение имени для вошедшего пользователя ---------- */
   const prefillName = () => {
-    if (!DS) return;
-    const user = DS.getUser();
+    const user = currentUser();
     if (user && user.name) nameInput.value = user.name;
   };
 
   prefillName();
 
-  /* ---------- События ---------- */
+  /* ---------- Режим редактирования ---------- */
+  const exitEdit = () => {
+    editingId = "";
+    if (submitBtn) submitBtn.textContent = "Опубликовать отзыв";
+    if (cancelBtn) cancelBtn.hidden = true;
+  };
+
+  const enterEdit = (review) => {
+    editingId = review.id;
+    nameInput.value = review.name;
+    setRating(review.rating);
+    textInput.value = review.text;
+    updateCounter();
+    setInputError(nameInput, nameError, "");
+    setInputError(textInput, textError, "");
+    setRatingError("");
+    if (submitBtn) submitBtn.textContent = "Сохранить изменения";
+    if (cancelBtn) cancelBtn.hidden = false;
+    setStatus("Редактируете отзыв — измените текст или оценку и сохраните.", "");
+    textInput.focus();
+  };
+
+  const cancelEdit = () => {
+    exitEdit();
+    form.reset();
+    updateCounter();
+    setInputError(nameInput, nameError, "");
+    setInputError(textInput, textError, "");
+    setRatingError("");
+    prefillName();
+    setStatus("Редактирование отменено.", "");
+  };
+
+  if (cancelBtn) cancelBtn.addEventListener("click", cancelEdit);
+
+  // Кнопки «Изменить» и «Удалить» на карточках своих отзывов
+  grid.addEventListener("click", (event) => {
+    const editBtn = event.target.closest("[data-review-edit]");
+    const deleteBtn = event.target.closest("[data-review-delete]");
+
+    if (editBtn) {
+      const review = savedReviews.find((item) => item.id === editBtn.dataset.reviewEdit);
+      if (review && isOwnReview(review)) enterEdit(review);
+      return;
+    }
+
+    if (deleteBtn) {
+      const review = savedReviews.find((item) => item.id === deleteBtn.dataset.reviewDelete);
+      if (!review || !isOwnReview(review)) return;
+
+      const confirmed = window.confirm("Удалить отзыв? Это действие нельзя отменить.");
+      if (!confirmed) return;
+
+      savedReviews = savedReviews.filter((item) => item.id !== review.id);
+      writeReviews(savedReviews);
+      if (editingId === review.id) {
+        exitEdit();
+        form.reset();
+        updateCounter();
+        setInputError(nameInput, nameError, "");
+        setInputError(textInput, textError, "");
+        setRatingError("");
+        prefillName();
+      }
+      renderSavedReviews();
+      setStatus("Отзыв удалён — он больше не показывается в списке.", "success");
+    }
+  });
+
+  /* ---------- События формы ---------- */
   nameInput.addEventListener("blur", () => {
     if (nameInput.value.trim() !== "" || nameInput.getAttribute("aria-invalid") === "true") {
       validateName();
@@ -263,18 +410,60 @@
       return;
     }
 
-    const author = DS ? DS.getUser() : null;
+    const author = currentUser();
+    const name = nameInput.value.trim();
+    const rating = getRating();
+    const text = textInput.value.trim();
+
+    // Сохранение изменений в своём отзыве
+    if (editingId) {
+      const target = savedReviews.find((item) => item.id === editingId);
+      if (target && isOwnReview(target)) {
+        target.name = name;
+        target.rating = rating;
+        target.text = text;
+        const updated = writeReviews(savedReviews);
+        exitEdit();
+        renderSavedReviews();
+        form.reset();
+        updateCounter();
+        setInputError(nameInput, nameError, "");
+        setInputError(textInput, textError, "");
+        setRatingError("");
+        prefillName();
+        setStatus(
+          updated
+            ? "Отзыв обновлён — изменения сохранены в этом браузере."
+            : "Отзыв обновлён на странице, но браузер не разрешил сохранить изменения.",
+          updated ? "success" : "error"
+        );
+        return;
+      }
+      exitEdit();
+    }
+
     const review = {
-      name: nameInput.value.trim(),
-      rating: getRating(),
-      text: textInput.value.trim(),
+      id: makeId(),
+      createdAt: new Date().toISOString(),
+      name,
+      rating,
+      text,
       email: author ? author.email : ""
     };
 
-    const list = [review, ...readReviews()].slice(0, MAX_SAVED);
+    const list = [review, ...savedReviews].slice(0, MAX_SAVED);
     const saved = writeReviews(list);
 
-    grid.insertBefore(buildReviewCard(review), grid.firstChild);
+    if (saved) {
+      savedReviews = list;
+      renderSavedReviews();
+      if (author && author.email && DS) {
+        const snippet = text.length > 60 ? `${text.slice(0, 60)}…` : text;
+        DS.logActivity(author.email, "review", snippet);
+      }
+    } else {
+      grid.insertBefore(buildReviewCard(review), grid.firstChild);
+    }
 
     form.reset();
     updateCounter();
@@ -292,6 +481,22 @@
       );
     }
   });
+
+  // После входа/выхода в соседней вкладке перерисовываем кнопки управления
+  if (DS && typeof DS.onChange === "function") {
+    DS.onChange(() => {
+      if (editingId) {
+        const target = savedReviews.find((item) => item.id === editingId);
+        if (!target || !isOwnReview(target)) {
+          exitEdit();
+          form.reset();
+          updateCounter();
+          prefillName();
+        }
+      }
+      renderSavedReviews();
+    });
+  }
 
   updateCounter();
 })();

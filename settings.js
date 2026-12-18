@@ -332,6 +332,82 @@
     });
   }
 
+  /* ---------- Экспорт данных и удаление аккаунта ---------- */
+  const exportBtn = document.querySelector("[data-export-data]");
+  const deleteBtn = document.querySelector("[data-delete-account]");
+  const dataStatus = document.querySelector("[data-data-status]");
+
+  const readReviewsFor = (email) => {
+    const key = String(email || "").toLowerCase();
+    try {
+      const raw = localStorage.getItem("devsite-reviews");
+      const list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter(
+        (item) => item && typeof item.email === "string" && item.email.trim().toLowerCase() === key
+      );
+    } catch (error) {
+      return [];
+    }
+  };
+
+  if (exportBtn) {
+    exportBtn.addEventListener("click", () => {
+      const user = DS.getUser();
+      if (!user) return;
+
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profile: {
+          name: user.name,
+          email: user.email
+        },
+        avatar: DS.getAvatar(user.email) || null,
+        activity: DS.getActivity(user.email),
+        savedProjects: DS.getSavedProjects(user.email),
+        reviews: readReviewsFor(user.email)
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: "application/json;charset=utf-8"
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeEmail = (user.email || "devsite").toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
+        link.href = url;
+        link.download = `devsite-${safeEmail}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setStatus(dataStatus, "Файл с данными сформирован — проверьте загрузки браузера.", "success");
+      } catch (error) {
+        setStatus(dataStatus, "Не удалось сформировать файл с данными.", "error");
+      }
+    });
+  }
+
+  if (deleteBtn) {
+    deleteBtn.addEventListener("click", () => {
+      const user = DS.getUser();
+      if (!user) return;
+
+      const confirmed = window.confirm(
+        "Удалить аккаунт? Фото, статистика, сохранённые проекты и ваши отзывы будут удалены из этого браузера без возможности восстановления."
+      );
+      if (!confirmed) return;
+
+      if (!DS.removeUserData(user.email)) {
+        setStatus(dataStatus, "Не удалось удалить данные: браузер запретил хранилище.", "error");
+        return;
+      }
+
+      setStatus(dataStatus, "Аккаунт удалён. Вы вышли из профиля.", "success");
+      window.location.href = "index.html";
+    });
+  }
+
   /* ---------- Отрисовка состояния сессии ---------- */
   const render = (user) => {
     const current = user === undefined ? DS.getUser() : user;

@@ -1,7 +1,7 @@
 /* DevSite — личный кабинет (dashboard.html): профиль-обзор.
-   Показывает приветствие с аватаром, статистику активности и сохранённые проекты.
-   Редактирование имени, фото и демо-смена пароля живут на отдельной вкладке
-   settings.html (settings.js). */
+   Показывает приветствие с аватаром, статистику активности, график за неделю,
+   ленту последних действий и сохранённые проекты. Редактирование имени, фото
+   и демо-смена пароля живут на отдельной вкладке settings.html (settings.js). */
 (() => {
   "use strict";
 
@@ -16,7 +16,6 @@
     return;
   }
 
-  const SAVED_KEY = "devsite-saved-projects";
   const REVIEWS_KEY = "devsite-reviews";
 
   const avatars = [...document.querySelectorAll("[data-dashboard-avatar]")];
@@ -43,41 +42,16 @@
   const savedCount = document.querySelector("[data-saved-count]");
   const savedEmpty = document.querySelector("[data-saved-empty]");
   const projectIds = saveButtons.map((button) => button.dataset.saveProject);
-  let savedMemory = {};
 
   const ownerKey = (user) => (user.email ? user.email.toLowerCase() : "local");
 
-  const readSavedMap = () => {
-    try {
-      const raw = localStorage.getItem(SAVED_KEY);
-      if (!raw) return {};
-
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch (error) {
-      return savedMemory;
-    }
-  };
-
-  const writeSavedMap = (map) => {
-    savedMemory = map;
-
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(map));
-      return true;
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const getSavedIds = (user) => {
-    const list = readSavedMap()[ownerKey(user)];
-    return Array.isArray(list) ? list.filter((id) => projectIds.includes(id)) : [];
-  };
+  const getSavedIds = (user) =>
+    DS.getSavedProjects(user.email).filter((id) => projectIds.includes(id));
 
   const renderSaved = (user) => {
     if (!saveButtons.length) {
       updateStats(user);
+      renderActivity(user);
       return;
     }
 
@@ -99,6 +73,7 @@
     if (savedCount) savedCount.textContent = `Сохранено: ${count} из ${saveButtons.length}`;
     if (savedEmpty) savedEmpty.hidden = count > 0;
     updateStats(user);
+    renderActivity(user);
   };
 
   saveButtons.forEach((button) => {
@@ -107,14 +82,18 @@
       if (!user) return;
 
       const id = button.dataset.saveProject;
-      const key = ownerKey(user);
-      const map = readSavedMap();
-      const current = Array.isArray(map[key]) ? map[key].filter((item) => projectIds.includes(item)) : [];
-      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-
+      const current = getSavedIds(user);
+      const saved = current.includes(id);
+      const next = saved ? current.filter((item) => item !== id) : [...current, id];
       // храним в порядке карточек, чтобы список был предсказуемым
-      map[key] = projectIds.filter((item) => next.includes(item));
-      writeSavedMap(map);
+      const ordered = projectIds.filter((item) => next.includes(item));
+      const card = button.closest(".saved-project");
+      const titleEl = card ? card.querySelector(".saved-project__title") : null;
+      const title = titleEl ? titleEl.textContent.trim() : "Проект";
+
+      if (!DS.setSavedProjects(user.email, ordered)) return;
+
+      DS.logActivity(user.email, saved ? "unsave" : "save", title);
       renderSaved(user);
     });
   });
@@ -139,6 +118,13 @@
     day: "numeric",
     month: "long",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  const weekdayFormatter = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
+  const feedTimeFormatter = new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "short",
     hour: "2-digit",
     minute: "2-digit"
   });
@@ -229,6 +215,109 @@
     }
   }
 
+  /* ---------- Активность за неделю и лента последних действий ---------- */
+  const weekChart = document.querySelector("[data-week-chart]");
+  const activityFeed = document.querySelector("[data-activity-feed]");
+  const activityEmpty = document.querySelector("[data-activity-empty]");
+
+  const EVENT_LABELS = {
+    register: () => "Регистрация на сайте",
+    login: () => "Вход в аккаунт",
+    visit: () => "Заход на сайт",
+    profile: (meta) => (meta ? `Обновлено имя профиля: ${meta}` : "Обновлено имя профиля"),
+    avatar: (meta) => meta || "Обновлено фото профиля",
+    save: (meta) => (meta ? `Сохранён проект «${meta}»` : "Сохранён проект"),
+    unsave: (meta) => (meta ? `Убран из сохранённых проект «${meta}»` : "Проект убран из сохранённых"),
+    review: (meta) => (meta ? `Опубликован отзыв: «${meta}»` : "Опубликован отзыв")
+  };
+
+  const renderWeek = (activity) => {
+    if (!weekChart) return;
+
+    weekChart.textContent = "";
+    const now = new Date();
+
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+        date.getDate()
+      ).padStart(2, "0")}`;
+      const active = activity.days.includes(key);
+
+      const item = document.createElement("li");
+      item.className = "week-chart__item";
+      item.dataset.active = String(active);
+      if (offset === 0) item.dataset.today = "true";
+
+      const bar = document.createElement("span");
+      bar.className = "week-chart__bar";
+      bar.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.className = "week-chart__label";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = offset === 0 ? "сегодня" : weekdayFormatter.format(date).replace(".", "");
+
+      const sr = document.createElement("span");
+      sr.className = "visually-hidden";
+      sr.textContent = `${dateFormatter.format(date)} — ${active ? "был заход" : "заходов не было"}`;
+
+      item.append(bar, label, sr);
+      weekChart.appendChild(item);
+    }
+  };
+
+  const renderFeed = (activity) => {
+    if (!activityFeed) return;
+
+    activityFeed.textContent = "";
+    const events = [...activity.events].reverse().slice(0, 8);
+
+    events.forEach((event) => {
+      const label = EVENT_LABELS[event.type];
+      const time = parseDate(event.ts);
+
+      const item = document.createElement("li");
+      item.className = "activity-feed__item";
+      item.dataset.eventType = event.type;
+
+      const dot = document.createElement("span");
+      dot.className = "activity-feed__dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const body = document.createElement("div");
+      body.className = "activity-feed__body";
+
+      const text = document.createElement("p");
+      text.className = "activity-feed__text";
+      text.textContent = label ? label(event.meta) : "Действие в аккаунте";
+
+      const timeEl = document.createElement("p");
+      timeEl.className = "activity-feed__time";
+      timeEl.textContent = time ? feedTimeFormatter.format(time) : "";
+
+      body.append(text, timeEl);
+      item.append(dot, body);
+      activityFeed.appendChild(item);
+    });
+
+    activityFeed.hidden = events.length === 0;
+    if (activityEmpty) activityEmpty.hidden = events.length > 0;
+  };
+
+  function renderActivity(user) {
+    if (!user) {
+      if (weekChart) weekChart.textContent = "";
+      if (activityFeed) activityFeed.textContent = "";
+      if (activityEmpty) activityEmpty.hidden = true;
+      return;
+    }
+
+    const activity = DS.getActivity(user.email);
+    renderWeek(activity);
+    renderFeed(activity);
+  }
+
   /* ---------- Отрисовка состояния сессии ---------- */
   const render = (user) => {
     const current = user === undefined ? DS.getUser() : user;
@@ -241,6 +330,7 @@
       nameTargets.forEach((el) => {
         el.textContent = "";
       });
+      renderActivity(null);
       return;
     }
 

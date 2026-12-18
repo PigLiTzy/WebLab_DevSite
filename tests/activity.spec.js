@@ -134,6 +134,20 @@ test.describe("Кабинет: фото профиля и статистика �
     await expect(stat("reviews")).toHaveText("1");
     await expect(page.locator('[data-stat-hint="reviews"]')).toHaveText("на главной странице");
 
+    // История активности: график за 7 дней и лента последних действий
+    await expect(page.locator("[data-week-chart] .week-chart__item")).toHaveCount(7);
+    await expect(page.locator('[data-week-chart] .week-chart__item[data-today="true"]')).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+    const feed = page.locator("[data-activity-feed] .activity-feed__item");
+    expect(await feed.count()).toBeGreaterThan(0);
+    await expect(page.locator("[data-activity-feed]")).toContainText("Сохранён проект «Дизайн-система DevUI»");
+    await expect(page.locator("[data-activity-feed]")).toContainText("Сохранён проект «E2E-автотесты портала»");
+    await expect(page.locator("[data-activity-feed]")).toContainText("Опубликован отзыв");
+    await expect(page.locator("[data-activity-feed]")).toContainText("Регистрация на сайте");
+    await expect(page.locator("[data-activity-empty]")).toBeHidden();
+
     // Аккаунт «зарегистрирован 4 дня назад», вчера тоже был заход
     const dayKeys = await page.evaluate(() => {
       const map = JSON.parse(localStorage.getItem("devsite-activity"));
@@ -169,6 +183,7 @@ test.describe("Кабинет: фото профиля и статистика �
     await expect(page.locator("[data-stat-last]")).toContainText("входов: 2");
     await expect(stat("saved")).toHaveText("2");
     await expect(stat("reviews")).toHaveText("1");
+    await expect(page.locator("[data-activity-feed]")).toContainText("Вход в аккаунт");
 
     // Гость статистику не видит
     await page.locator("[data-dashboard-logout]").click();

@@ -27,6 +27,8 @@
   <meta name="twitter:image:alt" content="DevSite — команда разработки: профили участников, проекты и отзывы">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <!-- Тема применяется до отрисовки, чтобы не было вспышки -->
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -335,58 +337,187 @@
       </div>
     </section>
 
-    <!-- Проекты команды: якорь #projects из меню -->
+    <!-- Проекты команды: поиск, фильтр по направлению и сохранение в кабинет -->
     <section class="section" id="projects" aria-labelledby="projects-title">
       <h2 class="section__title" id="projects-title">Проекты</h2>
+      <p class="section__lead">Шесть проектов команды: от дизайн-системы до конвейера деплоя. Откройте подробности или сохраните проект в личный кабинет.</p>
 
-      <div class="projects-grid">
-        <article class="project-item">
+      <div class="team-toolbar" role="search" aria-label="Поиск и фильтр проектов">
+        <div class="team-search">
+          <label class="visually-hidden" for="project-search">Поиск по названию или технологии</label>
+          <svg class="team-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.2-3.2"></path>
+          </svg>
+          <input class="field__input team-search__input" id="project-search" type="search" name="project-search" placeholder="Название или технология" autocomplete="off" aria-controls="projects-grid" data-project-search>
+        </div>
+        <div class="filter-chips" role="group" aria-label="Фильтр по направлению">
+          <button type="button" class="chip" data-project-direction="all" aria-pressed="true">Все</button>
+          <button type="button" class="chip" data-project-direction="frontend" aria-pressed="false">Frontend</button>
+          <button type="button" class="chip" data-project-direction="backend" aria-pressed="false">Backend</button>
+          <button type="button" class="chip" data-project-direction="devops" aria-pressed="false">DevOps</button>
+          <button type="button" class="chip" data-project-direction="qa" aria-pressed="false">QA</button>
+          <button type="button" class="chip" data-project-direction="pm" aria-pressed="false">Управление</button>
+        </div>
+      </div>
+      <p class="team-results" role="status" aria-live="polite" data-projects-count>Показано проектов: 6 из 6</p>
+
+      <div class="projects-grid" id="projects-grid" data-projects-grid>
+        <article class="project-item" data-project="devui" data-direction="frontend" data-skills="UI Kit Figma дизайн-система компоненты дизайн-токены Storybook доступность">
           <h3 class="project-item__title">Дизайн-система DevUI</h3>
           <p class="project-item__desc">
             Единая библиотека компонентов и дизайн-токенов, которая ускоряет разработку внутренних продуктов.
           </p>
-          <span class="project-item__tag">UI Kit • 2025</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-alex.html">Алекс Джонсон</a>,
+              <a href="profile-maria.html">Мария Сидорова</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">UI Kit • 2025</span>
+            <button type="button" class="chip project-item__save" data-save-project="devui" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
 
-        <article class="project-item">
+        <article class="project-item" data-project="analytics" data-direction="frontend" data-skills="React TypeScript графики дашборд аналитика SaaS тёмная тема производительность Vite">
           <h3 class="project-item__title">Дашборд аналитики SaaS</h3>
           <p class="project-item__desc">
             Клиентская часть на React и TypeScript: интерактивные графики, тёмная тема и быстрый первый рендер.
           </p>
-          <span class="project-item__tag">React • TypeScript • 2025</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-maria.html">Мария Сидорова</a>,
+              <a href="profile-ivan.html">Иван Петров</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">React • TypeScript • 2025</span>
+            <button type="button" class="chip project-item__save" data-save-project="analytics" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
 
-        <article class="project-item">
+        <article class="project-item" data-project="e2e" data-direction="qa" data-skills="Playwright Cypress E2E тесты CI/CD Pull Request отчёты баги">
           <h3 class="project-item__title">E2E-автотесты портала</h3>
           <p class="project-item__desc">
             Покрытие ключевых сценариев на Playwright с запуском на каждый Pull Request и отчётом о падениях.
           </p>
-          <span class="project-item__tag">Playwright • CI/CD • 2025</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-ivan.html">Иван Петров</a>,
+              <a href="profile-elena.html">Елена Смирнова</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">Playwright • CI/CD • 2025</span>
+            <button type="button" class="chip project-item__save" data-save-project="e2e" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
 
-        <article class="project-item">
+        <article class="project-item" data-project="api" data-direction="backend" data-skills="Django PostgreSQL REST API Python OpenAPI тесты документация">
           <h3 class="project-item__title">API учебной платформы</h3>
           <p class="project-item__desc">
             REST API для курсов, заданий и прогресса учеников: понятная документация и покрытие тестами.
           </p>
-          <span class="project-item__tag">Django • PostgreSQL • 2025</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-dmitry.html">Дмитрий Козлов</a>,
+              <a href="profile-elena.html">Елена Смирнова</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">Django • PostgreSQL • 2025</span>
+            <button type="button" class="chip project-item__save" data-save-project="api" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
 
-        <article class="project-item">
+        <article class="project-item" data-project="devops" data-direction="devops" data-skills="GitHub Actions Docker CI/CD деплой GitHub Pages сборка HTML-validate smoke-тесты">
           <h3 class="project-item__title">Конвейер сборки и деплоя DevSite</h3>
           <p class="project-item__desc">
             Автоматическая проверка HTML, smoke-тесты и публикация на GitHub Pages при каждом коммите в main.
           </p>
-          <span class="project-item__tag">GitHub Actions • Docker • 2025</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-elena.html">Елена Смирнова</a>,
+              <a href="profile-oleg.html">Олег Кузнецов</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">GitHub Actions • Docker • 2025</span>
+            <button type="button" class="chip project-item__save" data-save-project="devops" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
 
-        <article class="project-item">
+        <article class="project-item" data-project="onboarding" data-direction="pm" data-skills="Kanban Scrum онбординг наставничество чек-лист адаптация новички">
           <h3 class="project-item__title">Онбординг новых участников</h3>
           <p class="project-item__desc">
             Чек-лист первых двух недель: доступы, наставник, первая задача и знакомство с процессами команды.
           </p>
-          <span class="project-item__tag">Kanban • 2024</span>
+          <details class="project-item__details">
+            <summary class="project-item__more">Подробнее</summary>
+            <p class="project-item__meta">
+              <span class="project-item__meta-label">Участники:</span>
+              <a href="profile-oleg.html">Олег Кузнецов</a>,
+              <a href="profile-alex.html">Алекс Джонсон</a>
+            </p>
+          </details>
+          <div class="project-item__footer">
+            <span class="project-item__tag">Kanban • 2024</span>
+            <button type="button" class="chip project-item__save" data-save-project="onboarding" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+              </svg>
+              <span data-save-label>Сохранить</span>
+            </button>
+          </div>
         </article>
+      </div>
+
+      <p class="auth-form__status" role="status" aria-live="polite" data-projects-status></p>
+
+      <div class="empty-state" data-projects-empty hidden>
+        <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.2-3.2"></path>
+        </svg>
+        <h3 class="empty-state__title">Проекты не найдены</h3>
+        <p class="empty-state__text">Попробуйте изменить запрос или выбрать другое направление — например, «Backend».</p>
+        <button type="button" class="btn btn--outline" data-projects-reset>Сбросить фильтры</button>
       </div>
     </section>
 
@@ -557,7 +688,10 @@
             <p class="field__error" id="review-text-error" aria-live="polite"></p>
           </div>
 
-          <button type="submit" class="btn btn--primary">Опубликовать отзыв</button>
+          <div class="review-form__actions">
+            <button type="submit" class="btn btn--primary" data-review-submit>Опубликовать отзыв</button>
+            <button type="button" class="btn btn--text" data-review-cancel hidden>Отмена</button>
+          </div>
           <p class="auth-form__status" role="status" aria-live="polite" data-review-status></p>
         </form>
       </div>
@@ -642,6 +776,7 @@
 
   <script src="app.js" defer></script>
   <script src="home.js" defer></script>
+  <script src="projects.js" defer></script>
   <script src="reviews.js" defer></script>
   <script src="feedback.js" defer></script>
 </body>

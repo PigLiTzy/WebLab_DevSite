@@ -233,6 +233,17 @@ body {
   color: var(--primary);
 }
 
+.btn--danger {
+  border-color: var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.btn--danger:hover {
+  background: var(--danger);
+  color: #ffffff;
+}
+
 .btn--back {
   padding: 0.5rem 0.9rem;
   font-size: 0.9rem;
@@ -864,9 +875,57 @@ a.header__user:hover {
   font-size: 0.925rem;
 }
 
+.project-item__details {
+  font-size: 0.9rem;
+}
+
+.project-item__more {
+  align-self: flex-start;
+  width: fit-content;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.project-item__more::-webkit-details-marker {
+  display: none;
+}
+
+.project-item__more::after {
+  content: " +";
+}
+
+.project-item__details[open] .project-item__more::after {
+  content: " −";
+}
+
+.project-item__meta {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.project-item__meta-label {
+  font-weight: 600;
+}
+
+.project-item__meta a {
+  color: var(--primary);
+}
+
+.project-item__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
 .project-item__tag {
   align-self: flex-start;
-  margin-top: auto;
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
   background: var(--primary-soft);
@@ -874,6 +933,21 @@ a.header__user:hover {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+.project-item__save {
+  margin-left: auto;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.project-item__save svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.project-item__save[aria-pressed="true"] svg {
+  fill: currentColor;
 }
 
 /* ---------- 8. FAQ, отзывы и форма отзыва ---------- */
@@ -1013,6 +1087,30 @@ a.header__user:hover {
 .review__role {
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+.review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.15rem;
+}
+
+.review__action {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.review__action--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.review-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .review--new {
@@ -1955,6 +2053,118 @@ a.header__user:hover {
 
 .saved-project__toggle[aria-pressed="true"] svg {
   fill: currentColor;
+}
+
+/* История активности: график за неделю и лента действий */
+.dashboard-activity__subtitle {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+  align-items: end;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-chart__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.week-chart__bar {
+  display: block;
+  width: 100%;
+  max-width: 2.1rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.week-chart__item[data-active="true"] .week-chart__bar {
+  height: 1.9rem;
+  background: linear-gradient(180deg, var(--accent-from), var(--accent-to));
+  border-color: transparent;
+}
+
+.week-chart__item[data-today="true"] .week-chart__label {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.week-chart__label {
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-feed__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.activity-feed__dot {
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.activity-feed__body {
+  min-width: 0;
+}
+
+.activity-feed__text {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.activity-feed__time {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* Экспорт данных и удаление аккаунта */
+.dashboard-data {
+  margin-top: 1.25rem;
+}
+
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
 }
 
 /* ---------- 11. Страница профиля и 404 ---------- */

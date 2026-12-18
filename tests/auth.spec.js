@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test, expect } from "@playwright/test";
 import { trackErrors, loginViaUi, registerViaUi } from "./helpers.js";
 
@@ -366,6 +367,83 @@ test.describe("Вход, регистрация и личный кабинет",
     await expect(page.locator('[data-dashboard="guest"]')).toBeVisible();
     await expect(page.locator('[data-dashboard="guest"] h1')).toHaveText("Вы пока не вошли");
     await expect(page.locator('[data-dashboard="guest"] a[href="login.html"]')).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test("настройки: экспорт данных в JSON и полное удаление аккаунта", async ({ page }) => {
+    const errors = trackErrors(page);
+    await registerViaUi(page, { name: "Экспорт Тест", email: "export.test@example.com" });
+
+    // Сохраняем проект и публикуем отзыв, чтобы экспортировать всё сразу
+    await page.locator('[data-save-project="devui"]').click();
+    await expect(page.locator('[data-save-project="devui"]')).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/index.html");
+    await page.locator('label[for="review-rating-5"]').click();
+    await page.locator("#review-text").fill("Отзыв для проверки экспорта и удаления аккаунта.");
+    await page.locator('#review-form button[type="submit"]').click();
+    await expect(page.locator("[data-review-status]")).toContainText("Спасибо!");
+
+    await page.goto("/settings.html");
+    const dataStatus = page.locator("[data-data-status]");
+    const exportBtn = page.locator("[data-export-data]");
+    const deleteBtn = page.locator("[data-delete-account]");
+
+    // Экспорт: скачивается JSON с профилем, активностью, проектами и отзывами
+    const [download] = await Promise.all([page.waitForEvent("download"), exportBtn.click()]);
+    expect(download.suggestedFilename()).toBe("devsite-export.test-example.com.json");
+    const filePath = await download.path();
+    const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
+
+    expect(payload.profile).toEqual({ name: "Экспорт Тест", email: "export.test@example.com" });
+    expect(payload.savedProjects).toEqual(["devui"]);
+    expect(payload.activity.logins).toBe(1);
+    expect(payload.activity.events.some((event) => event.type === "save")).toBe(true);
+    expect(payload.activity.events.some((event) => event.type === "review")).toBe(true);
+    expect(payload.reviews).toHaveLength(1);
+    expect(payload.reviews[0].text).toBe("Отзыв для проверки экспорта и удаления аккаунта.");
+    await expect(dataStatus).toContainText("Файл с данными сформирован");
+
+    // Удаление: подтверждаем — данные по email исчезают, происходит выход
+    page.once("dialog", (dialog) => dialog.accept());
+    await deleteBtn.click();
+    await page.waitForURL(/index\.html$/);
+
+    await expect(page.locator("header [data-auth='guest']")).toBeVisible();
+    const leftover = await page.evaluate(() => {
+      const dump = {};
+      for (const key of [
+        "devsite-user",
+        "devsite-users",
+        "devsite-avatars",
+        "devsite-activity",
+        "devsite-saved-projects",
+        "devsite-reviews"
+      ]) {
+        dump[key] = localStorage.getItem(key);
+      }
+      dump.session = sessionStorage.getItem("devsite-user");
+      return dump;
+    });
+
+    expect(leftover.session).toBeNull();
+    expect(leftover["devsite-user"]).toBeNull();
+    expect(JSON.parse(leftover["devsite-users"] || "{}")).not.toHaveProperty("export.test@example.com");
+    expect(JSON.parse(leftover["devsite-avatars"] || "{}")).not.toHaveProperty("export.test@example.com");
+    expect(JSON.parse(leftover["devsite-activity"] || "{}")).not.toHaveProperty("export.test@example.com");
+    expect(JSON.parse(leftover["devsite-saved-projects"] || "{}")).not.toHaveProperty("export.test@example.com");
+    expect(JSON.parse(leftover["devsite-reviews"] || "[]")).toEqual([]);
+
+    // Если войти этим email снова, это будет уже чистый аккаунт без старых данных
+    await page.goto("/login.html");
+    await page.locator("#login-email").fill("export.test@example.com");
+    await page.locator("#login-password").fill("DemoPass123");
+    await page.locator('#login-form button[type="submit"]').click();
+    await page.waitForURL("**/dashboard.html");
+    await expect(page.locator('[data-dashboard="account"]')).toBeVisible();
+    await expect(page.locator('[data-stat="saved"]')).toHaveText("0");
+    await expect(page.locator('[data-stat="reviews"]')).toHaveText("0");
+    await expect(page.locator("[data-saved-count]")).toHaveText("Сохранено: 0 из 6");
 
     expect(errors).toEqual([]);
   });

@@ -230,4 +230,40 @@ test.describe("Страницы и SEO", () => {
     );
     expect(headerLinks).toEqual(["index.html", "#team", "#projects", "#faq", "#reviews", "#contacts"]);
   });
+
+  test("PWA: manifest, иконки и service worker зарегистрированы", async ({ page, request }) => {
+    const errors = trackErrors(page);
+
+    for (const file of PAGES) {
+      await page.goto(`/${file}`);
+      await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "manifest.webmanifest");
+    }
+
+    const manifestResponse = await request.get("/manifest.webmanifest");
+    expect(manifestResponse.status()).toBe(200);
+    const manifest = await manifestResponse.json();
+    expect(manifest.name).toContain("DevSite");
+    expect(manifest.start_url).toBe("./");
+    expect(manifest.display).toBe("standalone");
+    const iconSizes = manifest.icons.map((icon) => icon.sizes);
+    expect(iconSizes).toContain("192x192");
+    expect(iconSizes).toContain("512x512");
+    for (const icon of manifest.icons) {
+      const response = await request.get(`/${icon.src}`);
+      expect(response.status(), icon.src).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/png");
+    }
+
+    const swResponse = await request.get("/sw.js");
+    expect(swResponse.status()).toBe(200);
+
+    await page.goto("/index.html");
+    const swState = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      return { active: Boolean(registration.active), scope: registration.scope };
+    });
+    expect(swState.active).toBe(true);
+    expect(swState.scope).toContain("/");
+    expect(errors).toEqual([]);
+  });
 });
